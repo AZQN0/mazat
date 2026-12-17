@@ -129,7 +129,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         const image = node("img", "");
         image.alt = "";
         image.loading = "lazy";
-        image.src = "/library/" + img;
+        image.src = "./library/" + img;
         btn.append(image);
         if (background) image.style.backgroundColor = background;
       }
@@ -657,7 +657,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         img.alt = "";
         img.onerror = () => img.remove();
         img.src =
-          "/library/models/sculpt-" + stock.body + "-" + preset + ".webp";
+          "./library/models/sculpt-" + stock.body + "-" + preset + ".webp";
         btn.append(img, node("span", "", preset));
         btn.onclick = () =>
           change((q) => (q.sculpt = { preset }), "sculpt.preset");

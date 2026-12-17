@@ -7,7 +7,7 @@ function load(file) {
   if (!cache.has(file))
     cache.set(
       file,
-      fetch("/library/" + file)
+      fetch("../library/" + file)
         .then(async (r) => {
           if (!r.ok) throw Error("Missing local asset: " + file);
           return new Uint8Array(await r.arrayBuffer());

@@ -612,7 +612,7 @@ dialog.style-chooser {
 }
 .chibi:before {
   background:
-    url("/library/models/chibi-portrait.webp") 50% 100% / 111% auto no-repeat,
+    url("../public/library/models/chibi-portrait.webp") 50% 100% / 111% auto no-repeat,
     radial-gradient(circle at 15% 12%, #fffcee 0 1px, transparent 2px),
     radial-gradient(circle at 89% 18%, #fffcee 0 2px, transparent 3px),
     radial-gradient(circle at 83% 8%, #ffefb4 0 1px, transparent 2px),
@@ -620,12 +620,12 @@ dialog.style-chooser {
 }
 .ps2:before {
   image-rendering: pixelated;
-  background: url("/library/models/ps2-portrait.webp") center / cover no-repeat,
+  background: url("../public/library/models/ps2-portrait.webp") center / cover no-repeat,
     radial-gradient(ellipse at 48% 44%, #a8a1bb, #504e68 67%, #272638);
 }
 .sculpt:before {
   background:
-    url("/library/models/sculpt-portrait.webp") center center / cover no-repeat,
+    url("../public/library/models/sculpt-portrait.webp") center center / cover no-repeat,
     linear-gradient(145deg, #234141, #539994 60%, #cfbd91);
 }
 @media (max-width: 720px) {

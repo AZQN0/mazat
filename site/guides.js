@@ -10,28 +10,28 @@ const integrate =
 export const guides = {
   intro: [
     "Introduction",
-    `<p>Mazat is a free editor for rigged, anime-style 3D characters. It’s built for quick prototypes in game and media production. Start with a VRM 1.0 character, change its look and try it in a playable scene or a camera shot.</p>
+    `<p>Mazat is a free editor for rigged, anime-style 3D characters. It’s built for quick prototypes in game and media production. Pick a template or start with a Chibi, Anime or PS2 body. Change the look, then try the exported VRM in a playable scene.</p>
  <h3>What Mazat is best for</h3>
  <p>Try different looks for a playable hero, build a cast of NPCs from one rig, or test how a character reads in a storyboard or animated short. You can <a href="#docs/edit">edit the character yourself</a> and take the same model into your engine.</p>
  <h3>Save time and tokens</h3>
  <p>Save the base character once. Make small changes in the editor without spending tokens, or <a href="#docs/agents">ask an agent</a> for a batch of variations. Give it the local project path and just the changes you want. For example, “Keep the face and shading. Export three guards with red, blue and gold jackets.”</p>
  <h3>When to use another tool</h3>
  <p>For photorealistic humans, we recommend <a href="https://www.metahuman.com/">Epic’s MetaHuman</a>. For sculpting, rigging or building a new accessory from scratch, use a modeling tool such as Blender. Bring the finished character back into Mazat as a VRM.</p>
- <p>The download includes three sample robots. Bring your own anime model to follow along. The private wardrobe and cinematic scenes in the showcase are separate.</p>`,
+ <p>The browser editor and download include 12 templates, the asset library and motion previews. Recent characters stay in your browser.</p>`,
   ],
   start: [
     "Getting started",
-    `<p><a href="./studio/index.html">Launch the editor in your browser</a> with WebGL 2. Open a self-contained VRM 1.0 or try a sample. Your edits stay on this device. Save a project file to move between browsers.</p><p>For game engine integration and local agent tools, download Mazat for Windows or macOS. The desktop launcher requires Python 3.10 or newer.</p>
+    `<p><a href="./studio/index.html">Launch the editor in your browser</a> with WebGL 2. Choose a template or select <b>New character</b> to choose a style and body. You can also import a self-contained VRM 1.0. Your edits stay on this device. Save a project file to move between browsers.</p><p>Generate an integration kit directly in the browser. For offline use and local agent tools, download Mazat for Windows or macOS. The desktop launcher requires Python 3.10 or newer.</p>
  <button class="btn gold" data-get>Download Mazat</button>
  <h3>1. Start the desktop editor</h3><p>Extract the ZIP into a writable folder. On Windows, double-click <b>Start Studio.cmd</b>. On macOS, open Terminal in the extracted folder and run</p>${code("python3 launch.py")}
  <p>Keep the terminal open while you work. If a browser tab doesn’t open, visit <a href="http://127.0.0.1:46127/" target="_blank" rel="noopener">127.0.0.1:46127</a>. Press Ctrl+C in the terminal to stop the local server.</p>
- <h3>2. Open a character</h3><p>Choose <b>Open VRM or project</b>, then open <code>Samples/Sol.vrm</code>. The download includes Sol, Rio and Luna. The anime cast, wardrobe library and cinematic scenes shown in studio footage are separate from this download.</p>
+ <h3>2. Open a character</h3><p>Select Mika under <b>Templates</b>. Try a new cut in <b>Hair</b> or switch tops in <b>Clothes</b>. To use a saved project or a VRM, choose <b>Open character</b>.</p>
  <h3>3. Save your first change</h3><p>Choose <b>Shading → Anime</b> and adjust the outline. Save an editable project, then select <b>Export VRM</b>. You can try the exported model in Canopy Walk using the file button.</p><button data-play class="btn">Play demo</button>`,
   ],
 edit: [
     "Editing a model",
     `<p>Try the highlighted controls below to see each change. In Mazat, drag the preview to orbit and choose <b>Face</b>, <b>Torso</b> or <b>Full body</b> to frame the area you’re editing.</p>
-    <p class="guide-note">These examples use the studio library. Its hairstyles, physique presets and wardrobe require a library project. With an imported VRM, start with <b>Shading</b> and <b>Clothes → Material</b>. Available edits depend on the model.</p>
+    <p class="guide-note">Start from a template or new character to use the complete wardrobe, hairstyles and body controls. With an imported VRM, start with <b>Shading</b> and <b>Clothes → Material</b>. Available edits depend on the model.</p>
 
     <h3>Change the hair</h3>
     <p>Open <b>Hair → Styles</b> and pick a cut. Choose a <b>Hair color</b> tile separately. Try the same color on two cuts, then turn the head to check the fringe and ears.</p>
@@ -60,7 +60,7 @@ edit: [
   export: [
     "Exporting a model",
     `<p>Choose <b>Save</b> to keep an editable <code>.avatar.json</code> project. Select <b>Export VRM</b> to download a rigged <code>.vrm</code> character with its textures, materials and supported facial expressions.</p>
-    <p>Mazat leaves the animation style up to you. It ships without an animation library. The editor’s idle, automatic blinks and expression timing are previews. Create that timing in your game or animation timeline.</p>
+    <p>The motion library, automatic blinks and expression timing are editor previews. Create that timing in your game or animation timeline.</p>
 
     <h3>Animate the face</h3>
     <p>In <b>Motion → Expression</b>, try a blink, a smile and a speech sound. Choose <b>Face</b> for a close-up. The list comes from the loaded character. The sample robots have no face expressions.</p>
@@ -123,7 +123,7 @@ Report before and after counts, file sizes, output paths, comparison renders and
     "Working with agents",
     `<p>Install Node.js 22.12+ and run the following in your extracted Mazat folder. The visual editor itself does not need Node.</p>${code("npm ci --omit=dev\nnode tools/create.mjs --list")}
  <h3>Give your agent a task</h3><p>Choose <b>Build with an agent</b> on the editor home screen and copy the local instructions. Paste them into your coding agent and describe the change.</p>
- ${code("Open Samples/Sol.vrm. Inspect its materials and make a teal jacket variant using Anime shading. Save both a project and a VRM. Keep the input unchanged.")}
+ ${code("Start from Mika. Use the clothing catalog to choose a teal jacket and the hair catalog to find a short bob. Keep Anime shading. Save a project and export a VRM.")}
  <h3>Use the command line</h3><p>The ZIP includes <code>examples/sol.json</code>. Run it from the extracted folder to try this edit.</p>${code(JSON.stringify(solRecipe, null, 2))}
  ${code("node tools/create.mjs examples/sol.json lagoon")}<p>Find both outputs in the new folder under <code>exports/</code>. Index 0 refers to Sol’s jacket. Inspect other models before picking an index.</p>
  <h3>Connect over MCP</h3><p>In a trusted MCP client, configure a local stdio server with command <code>node</code> and the absolute path to <code>tools/mcp.js</code> as its argument. Use <code>inspect_avatar</code> before <code>create_avatar</code>. Review your client’s file access and data sharing settings before using private models.</p>`,
@@ -167,6 +167,6 @@ Report before and after counts, file sizes, output paths, comparison renders and
   ],
   license: [
     "License & credits",
-    `<p>Mazat code, documentation and the three generated robot samples are available under MIT. This license does not grant rights to imported models, third-party libraries, artwork, trademarks or studio showcase assets. Check each model’s terms before distributing your game.</p><p>Canopy Walk uses the procedural park from GameFeelings Test. The original radio, reference materials and animation packs are excluded.</p><p><a id="notices">Third-party notices</a></p><pre id="legal"></pre>`,
+    `<p>Mazat code, documentation and the three generated robot samples are available under MIT. The character library, motion clips, third-party resources, imported models, artwork and trademarks have separate terms. Check each model’s terms before distributing your game.</p><p>Canopy Walk uses the procedural park from GameFeelings Test. The original radio, reference materials and animation packs are excluded.</p><p><a id="notices">Third-party notices</a></p><pre id="legal"></pre>`,
   ],
 };

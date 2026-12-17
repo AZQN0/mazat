@@ -18,7 +18,7 @@ import harvest from "./generated/Harvest.webp";
 import rain from "../docs/media/marigold/Monsoon.webp";
 import snow from "../docs/media/marigold/First-Snow.webp";
 import brands from "./generated/brands.json";
-import archive from "./generated/Mazat.zip?url";
+import { desktopURL as archive } from "./release.js";
 import notices from "./generated/notices.txt?url";
 import license from "../LICENSE?raw";
 import editStill from "./media/editor.webp";
@@ -72,7 +72,7 @@ $("#logos").innerHTML = Object.entries(engines)
 const scenes = import.meta.glob("../docs/media/showcase/scene-*.webp", {
   eager: true, query: "?url", import: "default",
 });
-// Ink belongs to the team editor carousel only.
+// Ink appears only in the editor carousel.
 const media = import.meta.glob(["./media/*.{mp4,webp}", "!./media/Ink*"], {
   eager: true, query: "?url", import: "default",
 });
@@ -117,7 +117,7 @@ const clips = [
   ...heroScenes,
   clip("editor", "Lighting study", editStill, "Compare three lighting setups on one character."),
   { name: "Canopy Walk", thumb: park, url: null },
-  clip("styles", "Character styling", wearStill, "Studio walkthrough · Uses the private asset library."),
+  clip("styles", "Character styling", wearStill, "Create a character and change hair and clothing."),
 ];
 let start = 0, releaseGallery;
 let expanded = false;
@@ -185,7 +185,7 @@ popup.onclick = (e) => {
 function get() {
   open(
     "download",
-    `<div class="kicker">Windows &amp; macOS</div><h2 id="popupTitle">Download Mazat</h2><p>Run the editor locally with Python 3.10+ and a WebGL 2 browser. The ZIP includes three sample robots. Bring your own VRM 1.0 for anime characters.</p><a class="btn gold" href="${archive}" download="Mazat.zip">${icon("download")} Download ZIP</a><a class="text" href="#docs/start">Setup instructions ${icon("arrow-right")}</a>`,
+    `<div class="kicker">Windows &amp; macOS</div><h2 id="popupTitle">Download Mazat</h2><p>Run the editor locally with Python 3.10+ and a WebGL 2 browser. Includes all 12 templates, the wardrobe, hairstyles, motions and asset library. The ZIP is about 1.34 GB. Allow 2 GB for the extracted editor.</p><a class="btn gold" href="${archive}" download="Mazat.zip">${icon("download")} Download ZIP</a><a class="text" href="#docs/start">Setup instructions ${icon("arrow-right")}</a>`,
   );
 }
 let currentShot;

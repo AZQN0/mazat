@@ -7,11 +7,26 @@ const dir = "site/dist/";
 const files = readdirSync(dir, { recursive: true })
   .map((n) => n.replaceAll("\\", "/"))
   .filter((n) => statSync(dir + n).isFile());
-const pack = unzipSync(readFileSync(dir + "Mazat.zip"));
+const pack = unzipSync(readFileSync("site/generated/studio-base.zip"));
+const library = "studio/library/";
+const stock = process.env.MAZAT_PAGES_SHA;
+const resources = files.filter(file => file.startsWith(library));
+const expected = readdirSync("public/library", { recursive: true })
+  .map(path => path.replaceAll("\\", "/"))
+  .filter(path => !(stock && path.startsWith("stock/data/")) &&
+    statSync("public/library/" + path).isFile());
+assert.equal(resources.length, expected.length);
+for (const path of expected) {
+  assert(readFileSync(dir + library + path).equals(readFileSync("public/library/" + path)),path);
+}
+if (stock) {
+  assert(readFileSync(dir+"studio/index.html", "utf8").includes("/mazat/"+stock+"/public/library/"));
+  assert(files.reduce((sum,key) => sum + statSync(dir+key).size,0) < 1_000_000_000, "Pages size limit");
+}
 const recipe = JSON.parse(new TextDecoder().decode(pack["examples/sol.json"]));
 assert.ok(pack[recipe.inputVrm], "Offline example needs its source VRM");
-assert.match(new TextDecoder().decode(pack["dist/index.html"]), /<html data-import-only/);
-const movies = files.filter((name) => name.endsWith(".mp4"));
+assert.doesNotMatch(new TextDecoder().decode(pack["dist/index.html"]), /data-import-only|data-stock|data-samples/);
+const movies = files.filter((name) => name.startsWith("assets/") && name.endsWith(".mp4"));
 for (const image of readdirSync("site/guide-art").filter(name => name.endsWith(".webp"))) {
   const key = "assets/" + image.slice(0, -5) + "-";
   const output = files.find(name => name.startsWith(key) && name.endsWith(".webp"));
@@ -33,13 +48,14 @@ for (const key of "Harvest Monsoon First-Snow editor styles scene-02 scene-03 sc
 assert.ok(files.length < 20000 && files.includes("index.html"));
 for (const file of files) {
   assert.ok(statSync(dir + file).size < 25 * 1024 * 1024, file);
+  if (file.startsWith(library)) continue;
   assert.match(
     file,
-    /^(?:index\.html|docs\/[a-z]+\/index\.html|robots\.txt|sitemap\.xml|mazat\.jpg|icon-(?:32|180|512)\.png|Mazat\.zip|(?:studio\/)?assets\/[\w.-]+|studio\/(?:index\.html|(?:Sol|Rio|Luna)\.vrm))$/,
+    /^(?:index\.html|docs\/[a-z]+\/index\.html|robots\.txt|sitemap\.xml|mazat\.jpg|icon-(?:32|180|512)\.png|(?:studio\/)?assets\/[\w.-]+|studio\/(?:index\.html|(?:Sol|Rio|Luna)\.vrm))$/,
   );
   assert.doesNotMatch(file, /^assets\/scene-(13|15|18|25|41)-/);
   assert.doesNotMatch(file, /mazat.*\.png|pinimg|shotboard/i);
-  if (/\.mp4$/i.test(file))
+  if (/\.mp4$/i.test(file) && !file.startsWith("studio/"))
     assert.match(file, /^assets\/(styles|editor|Harvest|First-Snow|Monsoon|scene-(?:02|03|04|05|06|08|09|20|40))-/);
   if (/\.(js|css|html)$/.test(file))
     assert.doesNotMatch(
@@ -56,7 +72,7 @@ for (const id of "01 02 03 04 05 06 08 09 10 11 12 20 30 31 32 40".split(" ")) {
 for (const name of Object.keys(pack)) {
   assert.doesNotMatch(
     name,
-    /(^|\/)(\.\.|exports|library|public|node_modules)\/|\.(mp4|avatar\.json|vroid)$/i,
+    /(^|\/)(\.\.|exports|library|public|node_modules)\/|\.(avatar\.json|vroid)$/i,
   );
   if (/\.(m?js|css|html)$/.test(name)) {
     const src = new TextDecoder().decode(pack[name]);

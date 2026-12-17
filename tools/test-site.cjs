@@ -22,10 +22,14 @@ const fs=require("node:fs");
     await page.screenshot({path:"exports/home.png"});
     await page.click("header [data-get]");
     assert.equal(await page.locator("#content .text").evaluate(a=>a.href),root+"docs/start/");
-    const [file]=await Promise.all([page.waitForEvent("download"),page.click("#content a[download]")]);
-    assert.equal(file.suggestedFilename(),"Mazat.zip");
-    assert((await file.path()) && fs.statSync(await file.path()).size>1000000);
-    console.log("Home and ZIP passed");
+    const url = await page.locator("#content a[download]").getAttribute("href");
+    assert.equal(url, "https://github.com/maravillalabs/mazat/releases/latest/download/Mazat.zip");
+    if (process.env.MAZAT_URL) {
+      const response = await page.request.head(url);
+      assert.equal(response.status(), 200);
+      assert(Number(response.headers()["content-length"]) > 1000000000);
+    }
+    console.log("Home and desktop link passed");
     await page.keyboard.press("Escape");
     await page.click("#links a[href*='docs/intro']");
     await page.waitForSelector("#doc h1");
@@ -44,6 +48,7 @@ const fs=require("node:fs");
     await page.waitForSelector("#repo svg");
     await page.click("a[href='./studio/']");
     await page.waitForURL(root+"studio/");
+    await require("./test-library.cjs")(page);
     await require("./test-editor.cjs")(page,root);
     await page.goto(root+"#play");
     await page.waitForSelector(".stage canvas");

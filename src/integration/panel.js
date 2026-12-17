@@ -124,7 +124,7 @@ export async function integration(dialog, lib) {
       model({
         name: m.name,
         recipe: fromTemplate(m.id),
-        portrait: "/library/templates/" + m.id + ".webp",
+        portrait: "./library/templates/" + m.id + ".webp",
       });
   }
   choose(engine);

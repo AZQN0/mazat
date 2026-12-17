@@ -177,10 +177,8 @@ function settings() {
   select.onchange = () => {
     setLanguage(select.value);
     updateLabels();
-    if (lib?.importOnly) {
-      $("open").lastChild.textContent = t("Open VRM or project");
-      if ($("try-sample")) $("try-sample").textContent = t("Try a sample");
-    }
+    if (lib?.importOnly) $("open").lastChild.textContent = t("Open VRM or project");
+    if ($("try-sample")) $("try-sample").textContent = t("Try a sample");
     if (recipe) {
       syncPlayback();
       if (loaded) refreshPanel();
@@ -233,7 +231,7 @@ function templates(root, full = false) {
   for (const [i, m] of characters.entries()) {
     const item = card(
       m.name,
-      "/library/templates/" + m.id + (full ? "-full" : "") + ".webp",
+      "./library/templates/" + m.id + (full ? "-full" : "") + ".webp",
       m.background,
       () => openProject(fromTemplate(m.id)),
     );
@@ -283,7 +281,7 @@ function styles() {
         $("starters").append(
           card(
             t(m.body),
-            "/library/models/" + build.toLowerCase() + "-" + id + "-full.webp",
+            "./library/models/" + build.toLowerCase() + "-" + id + "-full.webp",
             m.background,
             () =>
               openProject({
@@ -325,7 +323,7 @@ async function instructions() {
   }
   brief = [
     "Build an editable anime avatar for me in Mazat. Use the description or reference images I provide. If I have not included either, ask for them.",
-    "Project directory: " + root,
+    webSamples ? "Use a local Mazat checkout. If needed, clone https://github.com/maravillalabs/mazat.git and run npm ci." : "Project directory: " + root,
     "Read " +
       root +
       "/.agents/skills/create-avatar/SKILL.md and " +
@@ -389,13 +387,13 @@ const worker = new Worker(new URL("./worker.js", import.meta.url), {
   type: "module",
 });
 async function bytes(file) {
-  const r = await fetch("/library/" + file);
+  const r = await fetch("./library/" + file);
   if (!r.ok) throw Error("Missing local library file: " + file);
   return new Uint8Array(await r.arrayBuffer());
 }
 const parseJSON = (b) => JSON.parse(new TextDecoder().decode(b));
 function refreshPanel() {
-  if (lib.importOnly && loaded) {
+  if (recipe.base === "import" && loaded) {
     // Only expose tools that can operate on this VRM's materials and rig.
     const available = {
       Face: parts.face,
@@ -645,9 +643,11 @@ function openProject(p, id = crypto.randomUUID()) {
     session = id;
     dirty = false;
     loaded = false;
-    tab = lib.importOnly ? "Clothes" : usesSculpt(p.build) ? "Body" : "Face";
-    for (const btn of $("categories").children)
+    tab = p.base === "import" ? "Clothes" : usesSculpt(p.build) ? "Body" : "Face";
+    for (const btn of $("categories").children) {
+      btn.hidden = false;
       btn.setAttribute("aria-pressed", btn.dataset.tab === tab);
+    }
     $("workspace").classList.add("pending");
     undo = [];
     redo = [];
@@ -901,7 +901,7 @@ decorate();
 $("copy-agent").disabled = $("agent").disabled = true;
 
 async function loadCatalog() {
-  if (webSamples || document.documentElement.hasAttribute("data-import-only")) return null;
+  if (document.documentElement.hasAttribute("data-import-only")) return null;
   return bytes("index.json");
 }
 function offerSamples(names) {
@@ -909,7 +909,11 @@ function offerSamples(names) {
   tryButton.className = "glass";
   tryButton.id = "try-sample";
   tryButton.textContent = t("Try a sample");
-  $("open").after(tryButton);
+  if (lib.importOnly) $("open").after(tryButton);
+  else {
+    tryButton.className = "quiet";
+    $("gallery").after(tryButton);
+  }
   tryButton.onclick = () => {
     dialog(
       "Sample characters",
@@ -951,15 +955,20 @@ function importOnly() {
 loadCatalog()
   .then(async (b) => {
     if (!b) return importOnly();
-    lib = parseJSON(b);
-    try {
-      lib.pieces = wardrobeCatalog(parseJSON(await bytes("pieces/index.json")));
-    } catch {}
-    libraryBrowser(lib, bytes);
+    const catalog = parseJSON(b);
+    catalog.pieces = wardrobeCatalog(parseJSON(await bytes("pieces/index.json")));
+    lib = catalog;
+    if (lib.items?.length) libraryBrowser(lib, bytes);
+    else $("open-library").hidden = true;
     templates($("gallery"));
+    if (webSamples) offerSamples(webSamples);
     showRecent();
   })
-  .catch(importOnly)
+  .catch((error) => {
+    console.error(error);
+    importOnly();
+    notify("Could not load the character library. Reload to try again.");
+  })
   .finally(async () => {
     $("integrate").disabled = false;
     await instructions();

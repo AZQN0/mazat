@@ -13,7 +13,7 @@ Run `node tools/create.mjs --list` or call `avatar_options`. When `importOnly` i
 
 ## Choose local parts
 
-Use `avatar_options` on the local MCP server or run `node tools/create.mjs --list` from the project root. For a fresh copy, install dependencies once with `npm ci` using Node 22.12+ if missing. On Windows use `npm.cmd` in PowerShell if needed. The personal package supplies `public/library`. Look at the actual `public/library/pieces/<id>.webp` hair and clothing images. For a revision, start with a copy of the user's .avatar.json file. Preserve untouched settings.
+Use `avatar_options` on the local MCP server or run `node tools/create.mjs --list` from the project root. For a fresh copy, install dependencies once with `npm ci` using Node 22.12+ if missing. On Windows use `npm.cmd` in PowerShell if needed. The repository and desktop ZIP both supply `public/library`. Look at the actual `public/library/pieces/<id>.webp` hair and clothing images. For a revision, start with a copy of the user's .avatar.json file. Preserve untouched settings.
 
 For a template, use the `templates` list. Inspect `public/library/templates/<id>-full.webp` and supply the selected `template` id with any overrides. For example, `{"template":"akane","name":"Aya","hair":"White"}` preserves the template's styling while changing the name and hair color. Template shape values merge by key. Supply a complete wear or locks selection to replace that group. The separate `rigs` list describes source geometry for custom recipes.
 

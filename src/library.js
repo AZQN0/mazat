@@ -1,6 +1,26 @@
 import { t } from "./i18n.js";
+import { download } from "./projects.js";
 export function libraryBrowser(library, bytes) {
   const $ = (id) => document.getElementById(id);
+  const stockBase = document.documentElement.dataset.stock;
+  const url = path => (stockBase && path.startsWith("stock/data/") ? stockBase : "./library/") + path;
+  // Browsers ignore the download attribute on cross-origin links.
+  $("items").onclick = async event => {
+    const link = event.target.closest("a[download]");
+    if (!stockBase || !link?.href.startsWith(stockBase)) return;
+    event.preventDefault();
+    if (link.ariaBusy === "true") return;
+    link.ariaBusy = "true";
+    try {
+      const response = await fetch(link.href);
+      if (!response.ok) throw Error("Missing resource");
+      download(await response.blob(), link.download);
+    } catch {
+      $("count").textContent = "Download failed. Check your connection and try again.";
+    } finally {
+      link.ariaBusy = "false";
+    }
+  };
   let limit = 48,
     stock = null,
     listRevision = 0;
@@ -41,7 +61,7 @@ export function libraryBrowser(library, bytes) {
     $("more").hidden = matches.length <= limit;
     for (const item of matches.slice(0, limit)) {
       const link = document.createElement("a");
-      link.href = "/library/" + item.file;
+      link.href = url(item.file);
       if (factory) {
         link.download = item.file.split("/").pop();
       } else {
@@ -54,7 +74,7 @@ export function libraryBrowser(library, bytes) {
         const img = document.createElement("img");
         img.loading = "lazy";
         img.alt = "";
-        img.src = "/library/" + item.thumbnail;
+        img.src = url(item.thumbnail);
         link.append(img);
       }
       const kind = document.createElement("small");
@@ -67,7 +87,7 @@ export function libraryBrowser(library, bytes) {
         group.append(link);
         item.images.forEach((path, i) => {
           const imageLink = document.createElement("a");
-          imageLink.href = "/library/" + path;
+          imageLink.href = url(path);
           imageLink.download = path.split("/").pop();
           imageLink.textContent = t("PNG layer") + " " + (i + 1);
           group.append(imageLink);

@@ -1,6 +1,6 @@
 import "./hero.css";
 
-// Reuse the finished website clips. The small offline package omits video.
+// Share the same carousel between the browser and offline editors.
 const pack = import.meta.glob(
   [
     "../site/media/{Harvest,Monsoon,First-Snow,Ink}.mp4",

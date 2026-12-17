@@ -14,7 +14,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,12 +28,30 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          MAZAT_PAGES_SHA: ${{ github.sha }}
+      - run: python3 tools/package_studio.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site/dist
+      - name: Release the matching desktop editor
+        if: github.repository == 'maravillalabs/mazat' && github.ref == 'refs/heads/main'
+        working-directory: site/generated
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="studio-${GITHUB_SHA:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" Mazat.zip --clobber
+          else
+            gh release create "$tag" Mazat.zip --target "$GITHUB_SHA" --latest \
+              --title "Mazat Studio · ${GITHUB_SHA:0:12}" \
+              --notes "Download Mazat.zip for Windows and macOS. Extract the full folder and follow START HERE.txt. Includes the editor, templates, character assets and agent tools."
+          fi
   publish:
     needs: build
-    if: github.repository == 'maravillalabs/mazat'
+    if: github.repository == 'maravillalabs/mazat' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

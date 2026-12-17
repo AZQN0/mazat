@@ -1,10 +1,12 @@
 # Publishing Mazat
 
-Run all commands from the project root with Node 24. Run `npm ci`, then `npm run dev` to preview the site. The sample editor is built during startup. Restart the dev server to pick up changes to the editor.
+Run all commands from the project root with Node 24. Run `npm ci`, then `npm run dev` to preview the site. The complete editor and shared library are built during startup. Restart the dev server to pick up changes to the editor.
 
 ## Release
 
-Run `npm test`, `npm run build` and `npm run preview`. Push to main to run the GitHub Pages workflow. It publishes only `site/dist`. The build generates the editor, three robot samples, the downloadable archive and the rendered documentation pages. Keep personal projects and asset catalogs out of the repository.
+Run `npm test`, `npm run build` and `npm run preview`. Push to main to run the GitHub Pages workflow. It publishes `site/dist` to Pages and the complete desktop ZIP to GitHub Releases. To finish the ZIP locally after building, run `python tools/package_studio.py` with Python 3.10 or newer. The output is `site/generated/Mazat.zip`.
+
+The source of truth is `public/library`. Run `npm run library:check` to verify catalog references and byte hashes. Review intentional changes before running `node tools/library-lock.mjs --update`. Keep personal projects, recent characters and exports out of the library. Local builds include every file. On Pages, `MAZAT_PAGES_SHA` pins the factory downloads under `stock/data/` to raw GitHub URLs for the deployed commit. All other library assets load relative to `studio/`. Check the 1 GB Pages limit before adding large resources.
 
 The project lives at [maravillalabs.github.io/mazat](https://maravillalabs.github.io/mazat/). Update the production base URL in `site/metadata.mjs`, `site/check.mjs`, the package homepage and README if the domain changes. Guide descriptions live in `site/metadata.mjs`. The build checks every canonical and sitemap entry. Project Pages can serve the sitemap at `/mazat/sitemap.xml`. A domain-wide crawler policy would need to be served at the host root.
 

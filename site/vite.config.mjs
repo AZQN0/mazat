@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   publicDir: "generated/web",
-  assetsInclude: ["**/*.vrm", "**/*.zip"],
+  assetsInclude: ["**/*.vrm"],
   define: { __CAST__: "[]" },
   server: {
     host: "127.0.0.1", port: 46141, strictPort: true,
@@ -13,11 +13,5 @@ export default defineConfig({
   build: {
     outDir: "dist",
     assetsInlineLimit: 0,
-    rollupOptions: {
-      output: {
-        assetFileNames: ({ names }) => names.includes("Mazat.zip")
-          ? "Mazat.zip" : "assets/[name]-[hash][extname]",
-      },
-    },
   },
 });

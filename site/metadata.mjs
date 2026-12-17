@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
+import { desktopURL } from "./release.js";
 import { guides } from "./guides.js";
 
 const root = "site/dist/";
@@ -8,7 +9,7 @@ const alt = "Mazat 3D Character Editor. Marigold carries sunflowers through a go
 const urls = [];
 const details = {
   intro: ["Mazat Documentation", "Learn how to prepare a rigged VRM character for games, animation and storyboards with Mazat's visual editor and agent tools."],
-  start: ["Getting Started with Mazat", "Run Mazat in a browser or on Windows and macOS. Open a sample robot or your own VRM 1.0 character and save your first project."],
+  start: ["Getting Started with Mazat", "Run Mazat in a browser or on Windows and macOS. Choose a template, build a character or open your own VRM 1.0 file."],
   edit: ["Edit a VRM Character", "Explore character materials, hair, clothing, shading and camera controls in Mazat, with visual examples and notes on imported models."],
   export: ["Export a VRM 1.0 Character", "Save an editable project, export a rigged VRM with embedded textures and check your avatar in a game engine."],
   optimize: ["Optimize VRM Models for Games", "Review texture size, geometry, materials and rigging when preparing a VRM character for real-time rendering."],
@@ -38,7 +39,7 @@ function page(html, path, title, description, guide = false) {
       name:"Mazat", applicationCategory:"DesignApplication",
       operatingSystem:"Web, Windows, macOS", softwareVersion:"1.0.0",
       offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},
-      downloadUrl:base+"Mazat.zip",sameAs:"https://github.com/maravillalabs/mazat"
+      downloadUrl:desktopURL,sameAs:"https://github.com/maravillalabs/mazat"
     })
   };
   const meta = {
@@ -68,7 +69,7 @@ const landing = readFileSync(root+"index.html","utf8")
 page(landing, "", "Mazat — Free 3D Anime Character Editor for Games",
   "Edit rigged VRM characters in your browser or with an AI agent. Preview toon shading, try a playable demo and export avatars to your game engine.");
 page(readFileSync(root+"studio/index.html","utf8"), "studio/", "Mazat Studio — Browser VRM Editor",
-  "Open a VRM 1.0 avatar or a sample robot in Mazat Studio. Adjust materials and lighting, then save an editable project or export a rigged character.");
+  "Create Chibi, Anime and PS2 characters with 12 editable templates, hairstyles, clothing and motion previews. Save a project or export a rigged VRM.");
 const nav = Object.entries(guides).map(([id,[title]]) =>
   '<a href="./docs/'+id+'/">'+escape(title)+'</a>').join("");
 for (const [id,[heading,body]] of Object.entries(guides)) {

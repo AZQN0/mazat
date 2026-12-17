@@ -4,6 +4,7 @@ import {
   readFileSync as read,
   writeFileSync as write,
   mkdirSync,
+  cpSync,
 } from "node:fs";
 import { sample, presets } from "./samples.mjs";
 import { solRecipe } from "./guides.js";
@@ -31,33 +32,12 @@ write(
   }),
 );
 
-// Build from an explicit entry point without the personal editor's media or public directory.
+// Build one editor for both the desktop archive and the hosted site.
 const editor = await build({
   configFile: false,
   base: "./",
   publicDir: false,
   logLevel: "error",
-  plugins: [
-    {
-      name: "omit-local-reels",
-      enforce: "pre",
-      transform(src, id) {
-        if (!id.endsWith("/src/hero.js")) return;
-        const stripped = src.replace(
-          /const pack = import\.meta\.glob[\s\S]*?(?=export const hasHero)/,
-          "const scenes = [];\n",
-        );
-        if (
-          stripped.includes("import.meta.glob") ||
-          stripped.includes("../exports/")
-        )
-          throw Error(
-            "Review the editor hero asset selection before packaging.",
-          );
-        return stripped;
-      },
-    },
-  ],
   build: {
     outDir: out + "web/studio",
     emptyOutDir: true,
@@ -66,11 +46,9 @@ const editor = await build({
 });
 const zip = {};
 for (const file of editor.output) {
-  if (/\.mp4$|\.vrm$|mazat.*\.png$|library\/|exports\//i.test(file.fileName))
+  if (/\.vrm$|mazat.*\.png$|library\/|exports\//i.test(file.fileName))
     throw Error("Unexpected editor asset: " + file.fileName);
-  let data = file.type === "chunk" ? file.code : file.source;
-  if (file.fileName === "index.html")
-    data = data.replace("<html ", "<html data-import-only ");
+  const data = file.type === "chunk" ? file.code : file.source;
   zip["dist/" + file.fileName] =
     typeof data === "string" ? strToU8(data) : data;
 }
@@ -156,8 +134,9 @@ Extract the entire archive. Install Python 3.10+ if needed.
 Windows — double-click Start Studio.cmd or run python launch.py in this folder.
 macOS — open Terminal here and run python3 launch.py
 Use a browser with WebGL 2. The server listens only on your computer.
-Choose Open VRM or project, then select Samples/Sol.vrm or your own self-contained VRM 1.0.
-The optional private wardrobe and starter library are excluded.
+Choose New character for Chibi, Anime or PS2, or start with a template.
+Choose Open character to load a project, a VRM or a robot from Samples.
+Keep public/library with the editor. It contains the complete character and asset catalogs.
 
 For agents, install Node 22.12+ and run npm ci --omit=dev. Run node tools/create.mjs --list.
 Try node tools/create.mjs examples/sol.json to export Sol with a teal jacket.
@@ -179,5 +158,17 @@ write(
     '<html data-samples="' + presets.map(([name]) => name).join(" ") + '" ',
   ),
 );
-write(out + "Mazat.zip", zipSync(zip, { level: 6 }));
-console.log("Prepared offline editor and three park samples.");
+write(out + "studio-base.zip", zipSync(zip, { level: 6 }));
+// Pages has a 1 GB site cap. Serve the separate factory download collection
+// directly from the same commit on GitHub. Local builds use the full tree.
+const sha = process.env.MAZAT_PAGES_SHA;
+if (sha) {
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("Invalid Pages revision");
+  write(entry, read(entry, "utf8").replace("<html ",
+    '<html data-stock="https://raw.githubusercontent.com/maravillalabs/mazat/' + sha + '/public/library/" '));
+}
+cpSync("public/library", out + "web/studio/library", {
+  recursive: true,
+  filter: (path) => !sha || !path.replaceAll("\\", "/").endsWith("/stock/data"),
+});
+console.log("Prepared the browser editor, library and desktop package inputs.");
