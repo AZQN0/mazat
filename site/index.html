@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0e11" />
+    <meta
+      name="description"
+      content="Prototype anime characters for games and animation with Mazat. Edit a rigged VRM by hand or with an agent, reuse your work and export to your engine for free."
+    />
+    <link rel="icon" href="./generated/fawn.svg" />
+    <title>Mazat — Free 3D Anime Character Editor for Games</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#home"
+          ><img src="./generated/fawn.svg" alt="" />Mazat</a
+        >
+        <nav id="links">
+          <a href="#home">Overview</a><a href="#showcase">Showcase</a
+          ><a href="#uses">Use cases</a><a href="#play">Play demo</a
+          ><a href="#docs">Docs</a>
+        </nav>
+        <div class="actions">
+          <a id="repo" hidden aria-label="GitHub repository" title="GitHub"></a
+          ><button class="btn small" data-get>
+            Download <i data-lucide="download"></i></button
+          ><button
+            aria-label="Toggle menu"
+            aria-controls="links"
+            aria-expanded="false"
+            id="menu"
+          >
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <div id="landing">
+        <section id="home">
+          <div class="art" aria-hidden="true">
+            <img src="./generated/Harvest.webp" srcset="./media/Harvest-small.webp 1128w, ./generated/Harvest.webp 1922w"
+              sizes="(max-width: 750px) 550px, 100vw" alt="" fetchpriority="high" />
+          </div>
+
+          <div class="wrap lead">
+            <div class="kicker">
+              <span class="flourish"></span>3D Character Editor
+            </div>
+            <h1>Anime characters<br /><em>for your game.</em></h1>
+            <p>
+              Prototype faster with a rigged character. Edit it yourself or
+              reuse a saved project with your AI agent to save time and tokens.
+            </p>
+            <div class="cta">
+              <button class="btn gold" data-get>
+                <i data-lucide="download"></i>Download free</button
+              ><a class="btn" href="./studio/"
+                ><i data-lucide="arrow-up-right"></i>Launch in browser</a
+              >
+            </div>
+            <div class="platform">
+              For the best game engine integration, download Mazat locally.
+            </div>
+          </div>
+          <div class="scene-picker" role="group" aria-label="Marigold scenes"></div>
+          <a class="down" href="#showcase" aria-label="Scroll to showcase"
+            ><i data-lucide="arrow-down"></i
+          ></a>
+        </section>
+        <section class="engines" aria-label="Engine integration guides">
+          <div class="wrap">
+            <span>Integrates with</span>
+            <div id="logos"></div>
+          </div>
+        </section>
+        <section class="wrap block" id="showcase">
+          <div class="section-title">
+            <h2>Made with Mazat</h2>
+            <div class="rule"></div>
+            <div class="arrows">
+              <button id="prev" aria-label="Previous showcase">
+                <i data-lucide="arrow-left"></i></button
+              ><button id="next" aria-label="Next showcase">
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+          <div class="films" id="films"></div>
+          <button id="allShots" class="text" aria-controls="films" aria-expanded="false">View all</button>
+        </section>
+        <section id="uses" class="wrap block">
+          <div class="section-title">
+            <h2>Ways to use Mazat</h2>
+            <div class="rule"></div>
+          </div>
+          <div class="cases">
+            <article class="option">
+              <img src="./media/editor.webp" loading="lazy" alt="Character lighting and shading controls in Mazat" />
+              <h3>Edit your character</h3>
+              <p>Change colors, shadows and outlines yourself. Make a new accessory in Blender, then open the updated VRM in Mazat to see how it looks in different light.</p>
+              <a href="#docs/edit">Edit a model <i data-lucide="arrow-right"></i></a>
+            </article>
+            <article class="option">
+              <img src="./media/wardrobe.webp" loading="lazy" alt="Outfit options from the studio wardrobe" />
+              <h3>Build an NPC cast</h3>
+              <p>Give your agent one character and a short list of changes. Turn a single guard into a full patrol with different uniforms in one request.</p>
+              <a href="#docs/agents">Set up an agent <i data-lucide="arrow-right"></i></a>
+            </article>
+            <article class="option">
+              <a class="demo" href="#play" aria-label="Play Canopy Walk">
+                <img src="./media/canopy.webp" loading="lazy" alt="Canopy Walk in Three.js" />
+                <span><i data-lucide="play"></i>Play demo</span>
+              </a>
+              <h3>Test in your game</h3>
+              <p>Try a VRM in the park demo, then bring it into Unity, Unreal, Godot or Three.js. Check the silhouette and shading from your gameplay camera.</p>
+              <a href="#docs/engines">Explore integrations <i data-lucide="arrow-right"></i></a>
+            </article>
+          </div>
+        </section>
+        <section class="wrap block closer">
+          <div>
+            <div class="kicker">
+              <span class="flourish"></span>Documentation
+            </div>
+            <h2>Your first export</h2>
+            <p>From opening a model to seeing it in your game.</p>
+          </div>
+          <a class="btn" href="#docs/start"
+            >Read the guide <i data-lucide="arrow-right"></i
+          ></a>
+        </section>
+      </div>
+      <section id="guides" hidden class="wrap">
+        <aside></aside>
+        <article id="doc"></article>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#home"
+          ><img src="./generated/fawn.svg" alt="" />Mazat</a
+        ><a href="#docs">Documentation</a><a href="#docs/license">License</a
+        ><button data-get>Download</button>
+      </div>
+    </footer>
+    <dialog id="popup" aria-labelledby="popupTitle">
+      <button class="close" aria-label="Close"><i data-lucide="x"></i></button>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

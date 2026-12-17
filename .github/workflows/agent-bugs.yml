@@ -1,0 +1,36 @@
+name: Agent bug intake
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: Serialized agent report from check
+        required: true
+        type: string
+      receipt:
+        description: Search receipt from check
+        required: true
+        type: string
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate:
+    if: github.repository == 'maravillalabs/mazat' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: node tools/report-bug.mjs moderate
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node tools/report-bug.mjs dispatch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Mazat social card</title>
+<style>
+@font-face{font-family:Display;src:url(../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2);font-weight:300 700}
+@font-face{font-family:Display;src:url(../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2);font-weight:300 700;font-style:italic}
+@font-face{font-family:Inter;src:url(../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#100e11;color:#fff6e8;font:500 28px Inter}
+main{width:1200px;height:630px;position:relative;overflow:hidden;background:linear-gradient(90deg,#0e0d11 0%,#100e10fa 16%,#160e0de0 33%,#29160969 52%,transparent 69%),url('../../docs/media/marigold/Harvest.webp') 45% 12% /auto 770px no-repeat}
+header{position:absolute;left:70px;top:60px;display:flex;align-items:center;gap:18px;font:650 56px/1 Display;letter-spacing:-2px}
+img{width:62px;height:62px}
+h1{position:absolute;top:205px;left:65px;margin:0;font:540 93px/.94 Display;letter-spacing:-3.9px}
+em{color:#ffb371;font-weight:550}
+footer{display:flex;position:absolute;bottom:64px;left:72px;align-items:center;gap:20px;font:550 18px Inter;text-transform:uppercase;letter-spacing:3.5px;color:#ffdeb7}
+i{width:65px;height:1px;background:#ffb371;position:relative}
+i:after{content:"";display:block;position:absolute;right:0;top:-4px;width:9px;height:9px;transform:rotate(45deg);background:#ffb371}
+#app-icon{display:grid;place-items:center;width:512px;height:512px;background:#0d0e11}
+#app-icon img{width:82%;height:82%}
+</style>
+<main>
+<header><img alt="" src="../../src/marks/fawn.svg">Mazat</header>
+<h1>Anime characters<br><em>for your game.</em></h1>
+<footer><i></i>3D Character Editor</footer>
+</main>
+<div id="app-icon"><img alt="Mazat" src="../../src/marks/fawn.svg"></div>
+</html>

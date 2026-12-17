@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a bug with an agent
+    url: https://github.com/maravillalabs/mazat/blob/main/CONTRIBUTING.md
+    about: Have your agent reproduce the bug and check existing reports before submitting.
+  - name: Search open and closed reports
+    url: https://github.com/maravillalabs/mazat/issues?q=is%3Aissue
+    about: Check previous fixes and known issues.

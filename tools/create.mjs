@@ -1,0 +1,271 @@
+import { traits } from "../src/traits.js";
+import {
+  builds,
+  physiques,
+  sculptLabels,
+  sculptGroups,
+  defaultPreset,
+} from "../src/physiques.js";
+import { hairStyle, hairColors } from "../src/hair.js";
+import { defaultTints, wardrobeCatalog, fabrics } from "../src/wardrobe.js";
+import { presets, ranges, shadowColors } from "../src/shading.js";
+import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { templates, fromTemplate } from "../src/templates.js";
+import {
+  cast,
+  brows,
+  irises,
+  features,
+  project,
+  sculptStarter,
+  fantasyTones,
+} from "../src/catalog.js";
+import { compose } from "../src/compose.js";
+import { readAvatar, projectSource } from "../src/avatar.js";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const library = path.join(root, "public", "library");
+async function index() {
+  try {
+    return JSON.parse(await readFile(path.join(library, "index.json"), "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return { importOnly: true, skins: [], hair: [] };
+  }
+}
+export async function availableOptions() {
+  const lib = await index();
+  if (lib.importOnly)
+    return {
+      importOnly: true,
+      templates: [],
+      rigs: [],
+      fabrics,
+      features,
+      shading: { presets, ranges, shadowColors },
+      usage:
+        "Use inputVrm with a path to a self-contained VRM 1.0. Inspect that file for material indices before choosing tints. Starters require a local library.",
+    };
+  const rigs = cast.map(({ id, body, style, tone, color }) => ({
+    id,
+    body,
+    style: hairStyle({ id, label: style }).label,
+    tone,
+    hair: color,
+  }));
+  return {
+    builds,
+    sculpt: {
+      labels: sculptLabels,
+      usage:
+        "Set build to Sculpt (Anime) or PS2. New characters default to Athletic. Choose sculpt.preset and supply optional absolute overrides in sculpt.values from -100 to 100. Standard body sliders remain saved for other builds.",
+      ...Object.fromEntries(
+        Object.keys(physiques).map((body) => [
+          body,
+          {
+            default: defaultPreset(body),
+            presets: physiques[body],
+            groups: sculptGroups(body),
+          },
+        ]),
+      ),
+    },
+    templates: templates.map(({ id, name, recipe }) => ({
+      id,
+      name,
+      body: cast.find((x) => x.id === recipe.base).body,
+      preview: "templates/" + id + "-full.webp",
+      ...fromTemplate(id),
+    })),
+    rigs,
+    fabrics,
+    fittedParts:
+      "Use list_pieces with body, slot or query. wear maps slots to fitted IDs, locks maps hair IDs. Select a finish ID in wear, then use that finish's dyes[].key for Primary/Secondary/Tertiary hex tints or PNG textures. materials[].key edits a whole surface. Omit unwanted slots. Use outfit none for no clothes.",
+    shading: {
+      presets,
+      ranges,
+      shadowColors,
+      usage:
+        'Use shading: { preset: "Anime" } with optional control overrides. Scene light settings are project-only.',
+    },
+    skinTones: lib.skins.map((s, i) => [i + 1, s.color]),
+    fantasySkinTones: fantasyTones.map(({ value, color }) => [value, color]),
+    ...Object.fromEntries(
+      Object.entries(traits).map(([k, v]) => [k, ["none", ...Object.keys(v)]]),
+    ),
+    toenails: "none or #RRGGBB",
+    hair: hairColors(lib.hair).map((h) => h.label),
+    brows,
+    irises,
+    features,
+    usage:
+      "To edit your own model, supply inputVrm with a VRM 1.0 file path instead of a starter. Set template to a template id and override individual fields. Set body to Female or Male for a plain starter. Templates and starters default to Sculpt (Anime). Set build to PS2 for faceted geometry and retro lighting. Set build to Chibi for compact proportions and mobile VRM export. All share the wardrobe. Use rig IDs for base and style (hair mesh). Choose clothing with wear and list_pieces. Use Onepiece for a dress or costume. Use a tone number from skinTones or fantasySkinTones, hair label, iris name, brow number, eyeColor and lip hex and values from -100 to 100. tints maps material keys to hex.",
+  };
+}
+export async function createCharacter(input, stem = "avatar") {
+  if (!/^[A-Za-z0-9_-]{1,60}$/.test(stem))
+    throw Error(
+      "Output name must contain 1–60 letters, digits, underscores or hyphens.",
+    );
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    throw Error("Expected a JSON object.");
+  const { body, template, inputVrm, ...options } = input;
+  const lib = await index();
+  if (inputVrm !== undefined) {
+    if (
+      typeof inputVrm !== "string" ||
+      !inputVrm.toLowerCase().endsWith(".vrm") ||
+      body ||
+      template !== undefined ||
+      options.base ||
+      options.source
+    )
+      throw Error("Supply one VRM file without a starter or another source.");
+    options.base = "import";
+    options.source = Buffer.from(
+      projectSource(await readFile(path.resolve(root, inputVrm))),
+    ).toString("base64");
+  } else if (options.base === "import" && typeof options.source === "string") {
+    options.source = Buffer.from(
+      projectSource(Buffer.from(options.source, "base64")),
+    ).toString("base64");
+  }
+  if (
+    lib.importOnly &&
+    (options.base !== "import" ||
+      template !== undefined ||
+      body ||
+      options.iris ||
+      options.brow ||
+      options.hair ||
+      options.tone)
+  )
+    throw Error(
+      "The local asset library is unavailable. Supply an inputVrm path to edit a VRM 1.0 file.",
+    );
+  if (body && !["Female", "Male"].includes(body))
+    throw Error("Choose Female or Male.");
+  const starter = body === "Male" ? "Rimor" : "Yvette-Proto";
+  const useSculptStarter =
+    template === undefined &&
+    ["PS2", "Sculpt"].includes(options.build ?? "Sculpt") &&
+    !options.base &&
+    !options.wear &&
+    !options.outfit;
+  const recipe =
+    template !== undefined
+      ? fromTemplate(template)
+      : useSculptStarter
+        ? sculptStarter(starter)
+        : project(options.base ?? starter, !options.base);
+  if (body && cast.find((m) => m.id === recipe.base)?.body !== body)
+    throw Error("Base does not match the requested body.");
+  for (const key of Object.keys(options))
+    if (
+      !Object.hasOwn(recipe, key) &&
+      key !== "shading" &&
+      key !== "sculpt" &&
+      !Object.hasOwn(traits, key) &&
+      key !== "toenails" &&
+      key !== "nipples" &&
+      !(key === "source" && recipe.base === "import")
+    )
+      throw Error("Unknown field: " + key);
+  if (
+    template === undefined &&
+    options.base &&
+    options.base !== "import" &&
+    !options.outfit &&
+    !options.wear
+  )
+    recipe.wear = project(options.base, true).wear;
+  if (options.outfit && !options.wear) recipe.wear = {};
+  if (template !== undefined) {
+    if (options.base && options.base !== recipe.base)
+      throw Error("Choose a template or a different base.");
+    if (options.style && !options.locks) recipe.locks = {};
+    if (options.wear || options.outfit) {
+      recipe.tints = {};
+      recipe.textures = {};
+    }
+    if (options.values)
+      options.values = { ...recipe.values, ...options.values };
+  }
+  if (useSculptStarter && options.style && !options.locks) recipe.locks = {};
+  Object.assign(recipe, options);
+  const cache = new Map();
+  function load(file) {
+    if (!cache.has(file))
+      cache.set(
+        file,
+        readFile(path.join(library, file)).then((b) => new Uint8Array(b)),
+      );
+    return cache.get(file);
+  }
+  if (options.wear && !options.tints && !options.textures) {
+    const rows = wardrobeCatalog(
+      JSON.parse(new TextDecoder().decode(await load("pieces/index.json"))),
+    );
+    recipe.tints = Object.assign(
+      {},
+      ...Object.values(recipe.wear).map((id) =>
+        defaultTints(rows.find((r) => r.id === id)),
+      ),
+    );
+  }
+  const bytes = await compose(recipe, lib, load);
+  const { doc } = readAvatar(bytes);
+  const folder = path.join(root, "exports");
+  await mkdir(folder, { recursive: true });
+  const dest = await mkdtemp(path.join(folder, stem + "-"));
+  const projectPath = path.join(dest, stem + ".avatar.json"),
+    vrm = path.join(dest, stem + ".vrm");
+  try {
+    await writeFile(projectPath, JSON.stringify(recipe, null, 2) + "\n", {
+      flag: "wx",
+    });
+    await writeFile(vrm, bytes, { flag: "wx" });
+    const saved = JSON.parse(await readFile(projectPath, "utf8"));
+    const result = readAvatar(await readFile(vrm));
+    if (
+      saved.name.trim() !== result.doc.extensions.VRMC_vrm.meta.name ||
+      !result.doc.extensions.VRMC_vrm.humanoid?.humanBones?.head
+    )
+      throw Error("Character verification failed.");
+    return {
+      project: projectPath,
+      vrm,
+      bytes: bytes.length,
+      mtoon: doc.materials.filter((m) => m.extensions?.VRMC_materials_mtoon)
+        .length,
+    };
+  } catch (err) {
+    await rm(dest, { recursive: true, force: true });
+    throw err;
+  }
+}
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  try {
+    const [file, stem] = process.argv.slice(2);
+    if (!file)
+      throw Error(
+        "Usage: node tools/create.mjs --list | recipe.json [output-name]",
+      );
+    const result =
+      file === "--list"
+        ? await availableOptions()
+        : await createCharacter(
+            JSON.parse((await readFile(file, "utf8")).replace(/^\uFEFF/, "")),
+            stem,
+          );
+    console.log(JSON.stringify(result, null, 2));
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}

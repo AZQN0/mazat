@@ -1,0 +1,60 @@
+// Run after npm run build with Playwright and Chrome available.
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+(async()=>{
+  const server = process.env.MAZAT_URL ? null : await (await import("vite")).preview({
+    configFile:false,base:"/mazat/",root:"site",build:{outDir:"dist"},preview:{host:"127.0.0.1",port:46729,strictPort:true}
+  });
+  const root = process.env.MAZAT_URL || "http://127.0.0.1:46729/mazat/";
+  const browser=await chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader","--enable-gpu"]});
+  fs.mkdirSync("exports",{recursive:true});
+  try {
+    const page=await browser.newPage({viewport:{width:1380,height:840},reducedMotion:"reduce",locale:"en-US"});
+    page.setDefaultTimeout(30000);
+    const errors=[];
+    page.on("pageerror",e=>{errors.push(e.message);console.log("error",e.message)});
+    page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(root)){errors.push(r.url());console.log(r.status(),r.url())}});
+    await page.goto(root);
+    await page.waitForSelector("#repo svg");
+    await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator("#repo").getAttribute("href"),"https://github.com/maravillalabs/mazat");
+    await page.screenshot({path:"exports/home.png"});
+    await page.click("header [data-get]");
+    const [file]=await Promise.all([page.waitForEvent("download"),page.click("#content a[download]")]);
+    assert.equal(file.suggestedFilename(),"Mazat.zip");
+    assert((await file.path()) && fs.statSync(await file.path()).size>1000000);
+    console.log("Home and ZIP passed");
+    await page.keyboard.press("Escape");
+    await page.click("#links a[href*='docs/intro']");
+    await page.waitForSelector("#doc h1");
+    await page.click("aside a[href*='unity']");
+    await page.waitForURL(root+"docs/unity/");
+    await page.waitForSelector("#doc h1");
+    assert.equal(await page.locator("#doc h1").innerText(),"Unity");
+    await page.screenshot({path:"exports/guide.png"});
+    console.log("Guide navigation passed");
+    await page.click("header .brand");
+    await page.waitForSelector("#repo svg");
+    await page.click("a[href='./studio/']");
+    await page.click("#try-sample");
+    await page.locator("#sample-row button").first().click();
+    await page.waitForSelector("#export:enabled");
+    await page.screenshot({path:"exports/studio.png"});
+    console.log("Sample editor passed");
+    await page.goto(root+"#play");
+    await page.waitForSelector(".stage canvas");
+    await page.waitForSelector('.lineup button[aria-pressed="true"]');
+    console.log("Canopy Walk passed");
+    await page.goto(root+"docs/agents/");
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForSelector("#doc h1");
+    await page.screenshot({path:"exports/mobile-guide.png"});
+    await page.goto(root);
+    await page.waitForSelector(".scene-picker button");
+    await page.screenshot({path:"exports/mobile.png"});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+    console.log("Mobile passed");
+  } finally { await browser.close(); await server?.httpServer.close(); }
+})()

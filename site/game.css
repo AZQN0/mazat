@@ -1,0 +1,160 @@
+.game {
+  width: min(94vw, 1490px);
+  max-width: none;
+  background: #191a1e;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  height: min(82dvh, 850px);
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.hud,
+.lineup,
+.hint,
+.notice {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #191a1ed9;
+  box-shadow:
+    inset 0 0 0 1px #ffffff30,
+    0 5px 25px #09090b24;
+  backdrop-filter: blur(13px);
+  font-size: 13px;
+  color: #fff;
+}
+.hud {
+  top: 16px;
+  left: 16px;
+  padding-left: 16px;
+  gap: 12px;
+  letter-spacing: 0.04em;
+}
+.gem {
+  color: #ffcf6e;
+  font-size: 18px;
+}
+.retry {
+  font-size: 21px;
+  line-height: 1;
+  width: 31px;
+  height: 31px;
+  border-left: 1px solid var(--border);
+}
+.lineup {
+  bottom: 22px;
+  max-width: 96%;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.lineup button {
+  padding: 8px 14px;
+  font-weight: 570;
+  border-radius: 8px;
+}
+.lineup button:hover {
+  background: #ffffff26;
+}
+.lineup button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--base);
+}
+.hint {
+  padding: 10px 17px;
+  top: 16px;
+}
+.notice {
+  top: 15%;
+  padding: 9px 19px;
+  pointer-events: none;
+}
+.notice:empty,
+.jump,
+.stick {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .game {
+    width: 100%;
+    border-radius: 0;
+    max-height: 100dvh;
+  }
+  .stage {
+    height: 100dvh;
+  }
+  .hint {
+    display: none;
+  }
+  .lineup {
+    bottom: 12px;
+    max-width: 95%;
+    font-size: 12px;
+  }
+  .lineup button {
+    padding: 6px 9px;
+  }
+  .jump,
+  .stick {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    border-radius: 50%;
+    background: #0d0e1152;
+    border: 2px solid #fffa;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    touch-action: none;
+  }
+  .jump {
+    right: 6%;
+    font-size: 33px;
+    width: 66px;
+    height: 66px;
+  }
+  .stick {
+    width: 103px;
+    height: 103px;
+    left: 6%;
+  }
+  .stick i {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fffb;
+  }
+  .notice {
+    top: 18%;
+  }
+}
+@media (max-height: 520px) {
+  .jump,
+  .stick {
+    bottom: 38px;
+  }
+  .notice {
+    top: 16px;
+  }
+  .lineup {
+    max-width: 55%;
+  }
+}
