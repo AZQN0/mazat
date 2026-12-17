@@ -1,3 +1,9 @@
+export const solRecipe = {
+  inputVrm: "Samples/Sol.vrm",
+  name: "Lagoon",
+  shading: { preset: "Anime" },
+  tints: { 0: "#159591" },
+};
 const code = (text) => "<pre><code>" + text + "</code></pre>";
 const integrate =
   '<p>Start by <a href="#docs/engines">creating an integration kit</a> for this engine. Keep the original kit for verification.</p>';
@@ -118,8 +124,8 @@ Report before and after counts, file sizes, output paths, comparison renders and
     `<p>Install Node.js 22.12+ and run the following in your extracted Mazat folder. The visual editor itself does not need Node.</p>${code("npm ci --omit=dev\nnode tools/create.mjs --list")}
  <h3>Give your agent a task</h3><p>Choose <b>Build with an agent</b> on the editor home screen and copy the local instructions. Paste them into your coding agent and describe the change.</p>
  ${code("Open Samples/Sol.vrm. Inspect its materials and make a teal jacket variant using Anime shading. Save both a project and a VRM. Keep the input unchanged.")}
- <h3>Use the command line</h3><p>Save the following as <code>robot.json</code> in the extracted folder.</p>${code(JSON.stringify({ inputVrm: "Samples/Sol.vrm", name: "Lagoon", shading: { preset: "Anime" }, tints: { 0: "#159591" } }, null, 2))}
- ${code("node tools/create.mjs robot.json lagoon")}<p>Find both outputs in the new folder under <code>exports/</code>. Index 0 refers to Sol’s jacket. Inspect other models before picking an index.</p>
+ <h3>Use the command line</h3><p>The ZIP includes <code>examples/sol.json</code>. Run it from the extracted folder to try this edit.</p>${code(JSON.stringify(solRecipe, null, 2))}
+ ${code("node tools/create.mjs examples/sol.json lagoon")}<p>Find both outputs in the new folder under <code>exports/</code>. Index 0 refers to Sol’s jacket. Inspect other models before picking an index.</p>
  <h3>Connect over MCP</h3><p>In a trusted MCP client, configure a local stdio server with command <code>node</code> and the absolute path to <code>tools/mcp.js</code> as its argument. Use <code>inspect_avatar</code> before <code>create_avatar</code>. Review your client’s file access and data sharing settings before using private models.</p>`,
   ],
   engines: [

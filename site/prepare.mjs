@@ -6,6 +6,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import { sample, presets } from "./samples.mjs";
+import { solRecipe } from "./guides.js";
 import {
   siGithub,
   siUnity,
@@ -67,7 +68,9 @@ const zip = {};
 for (const file of editor.output) {
   if (/\.mp4$|\.vrm$|mazat.*\.png$|library\/|exports\//i.test(file.fileName))
     throw Error("Unexpected editor asset: " + file.fileName);
-  const data = file.type === "chunk" ? file.code : file.source;
+  let data = file.type === "chunk" ? file.code : file.source;
+  if (file.fileName === "index.html")
+    data = data.replace("<html ", "<html data-import-only ");
   zip["dist/" + file.fileName] =
     typeof data === "string" ? strToU8(data) : data;
 }
@@ -147,6 +150,7 @@ const notices =
     .join("\n\n");
 write(out + "notices.txt", notices);
 zip["NOTICES.txt"] = strToU8(notices);
+zip["examples/sol.json"] = strToU8(JSON.stringify(solRecipe, null, 2));
 zip["START HERE.txt"] = strToU8(`Mazat · desktop preview
 Extract the entire archive. Install Python 3.10+ if needed.
 Windows — double-click Start Studio.cmd or run python launch.py in this folder.
@@ -156,6 +160,7 @@ Choose Open VRM or project, then select Samples/Sol.vrm or your own self-contain
 The optional private wardrobe and starter library are excluded.
 
 For agents, install Node 22.12+ and run npm ci --omit=dev. Run node tools/create.mjs --list.
+Try node tools/create.mjs examples/sol.json to export Sol with a teal jacket.
 The agent tools use the local files under src, tools and .agents. This archive includes
 the built visual editor. The website and editor build sources are separate.
 Keep the original model and its rights information. Only edit and redistribute authorized files.`);

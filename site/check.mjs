@@ -8,6 +8,9 @@ const files = readdirSync(dir, { recursive: true })
   .map((n) => n.replaceAll("\\", "/"))
   .filter((n) => statSync(dir + n).isFile());
 const pack = unzipSync(readFileSync(dir + "Mazat.zip"));
+const recipe = JSON.parse(new TextDecoder().decode(pack["examples/sol.json"]));
+assert.ok(pack[recipe.inputVrm], "Offline example needs its source VRM");
+assert.match(new TextDecoder().decode(pack["dist/index.html"]), /<html data-import-only/);
 const movies = files.filter((name) => name.endsWith(".mp4"));
 for (const image of readdirSync("site/guide-art").filter(name => name.endsWith(".webp"))) {
   const key = "assets/" + image.slice(0, -5) + "-";

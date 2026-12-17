@@ -395,6 +395,20 @@ async function bytes(file) {
 }
 const parseJSON = (b) => JSON.parse(new TextDecoder().decode(b));
 function refreshPanel() {
+  if (lib.importOnly && loaded) {
+    // Only expose tools that can operate on this VRM's materials and rig.
+    const available = {
+      Face: parts.face,
+      Hair: parts.face && parts.hair,
+      Body: parts.face && parts.body,
+      Clothes: parts.all.length > 0,
+      Shading: true,
+      Motion: true,
+    };
+    for (const btn of $("categories").children)
+      btn.hidden = !available[btn.dataset.tab];
+    if (!available[tab]) tab = available.Clothes ? "Clothes" : "Shading";
+  }
   $("heading").textContent = t(tab);
   for (const btn of $("categories").children)
     btn.setAttribute("aria-pressed", btn.dataset.tab === tab);
@@ -581,6 +595,7 @@ function upload(i, index) {
       if (!png.startsWith("iVBORw0KGgo")) throw Error();
       if (!recipe || targetSession !== session || outfit !== recipe.outfit)
         return;
+      $("notice").hidden = true;
       change((q) => {
         if (index) {
           delete q.textures[index];
@@ -610,6 +625,7 @@ function openProject(p, id = crypto.randomUUID()) {
       );
     validate(p, lib);
     viewer ??= preview(document.querySelector("canvas"));
+    $("notice").hidden = true;
     modal.close();
     content.replaceChildren();
     recipe = p;
@@ -629,7 +645,7 @@ function openProject(p, id = crypto.randomUUID()) {
     session = id;
     dirty = false;
     loaded = false;
-    tab = usesSculpt(p.build) ? "Body" : "Face";
+    tab = lib.importOnly ? "Clothes" : usesSculpt(p.build) ? "Body" : "Face";
     for (const btn of $("categories").children)
       btn.setAttribute("aria-pressed", btn.dataset.tab === tab);
     $("workspace").classList.add("pending");
@@ -885,7 +901,7 @@ decorate();
 $("copy-agent").disabled = $("agent").disabled = true;
 
 async function loadCatalog() {
-  if (webSamples) return null;
+  if (webSamples || document.documentElement.hasAttribute("data-import-only")) return null;
   return bytes("index.json");
 }
 function offerSamples(names) {

@@ -13,3 +13,5 @@ The project lives at [maravillalabs.github.io/mazat](https://maravillalabs.githu
 The 1200 × 630 card uses the same Marigold render, Fawn mark and typefaces as the homepage. To refresh it, install Chrome and Playwright, then run `node tools/social.cjs` from the repository root. Review the JPEG and three icons in `site/social` before committing.
 
 After building, `node tools/test-site.cjs` launches Chrome against a local preview under the Pages subpath. Set `MAZAT_URL` to a deployed URL ending with a slash to check a live release. Browser tests save captures under the ignored exports directory.
+
+The browser pass checks guide navigation, the ZIP download, all three sample imports, mobile layouts, project and VRM round trips, engine kit contents and character switching in Canopy Walk. It runs in a fresh browser context. Kit checks cover the manifest, model bytes, reference PNG and installer files. Run the target engine separately for visual verification.

@@ -2,7 +2,7 @@ import { t } from "./i18n.js";
 import { Quaternion } from "three";
 import { still } from "./motion.js";
 const automatic = ["relaxed", "happy", "surprised", "sad", "angry"];
-const catalog = globalThis.document?.documentElement?.dataset.samples
+const catalog = globalThis.document?.documentElement?.matches("[data-samples], [data-import-only]")
   ? Promise.resolve([])
   : fetch("/library/motion/index.json")
       .then((r) => r.json())

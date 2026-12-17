@@ -162,6 +162,7 @@ function open(type, html) {
   if (popup.open) return;
   popup.className = type;
   content.innerHTML = html;
+  linkGuides();
   refresh();
   popup.showModal();
 }
@@ -277,7 +278,10 @@ function linkGuides() {
 }
 const route = () => {
   if (popup.open) close();
-  const hash = location.hash.slice(1) || (document.body.dataset.guide ? "docs/" + document.body.dataset.guide : "home"),
+  const page = document.body.dataset.guide;
+  const hash = page && !location.hash.startsWith("#docs")
+      ? "docs/" + page
+      : location.hash.slice(1) || "home",
     [section, guide] = hash.split("/");
   const docs = section === "docs";
   $("#guides").hidden = !docs;
@@ -289,7 +293,7 @@ const route = () => {
     const names = Object.keys(guides),
       i = names.indexOf(key),
       [title, body] = guides[key];
-    if (!document.body.dataset.guide) document.title = title + " · Mazat Docs";
+    if (key !== document.body.dataset.guide) document.title = title + " · Mazat Docs";
     const href = (k) => "#docs/" + k;
     $("aside").innerHTML =
       '<div class="kicker">Documentation</div>' +
@@ -344,7 +348,12 @@ function mark() {
   for (const a of all("#links a"))
     a.classList.toggle("active", key === "docs" ? a.href.includes("/docs/") || a.hash === "#docs" : a.hash === "#" + key);
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", (event) => {
+  // An in-page jump must preserve the guide's content and keyboard focus.
+  if (document.body.dataset.guide && !new URL(event.oldURL).hash.startsWith("#docs")
+      && !location.hash.startsWith("#docs")) return;
+  route();
+});
 addEventListener("scroll", mark, { passive: true });
 route();
 refresh();
