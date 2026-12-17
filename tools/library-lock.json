@@ -1,0 +1,72 @@
+{
+  "cel": {
+    "files": 593,
+    "bytes": 91579942,
+    "sha256": "b050e30b0f6758a40eae49d946dce82cc880e376c0f5ee81438f4a46432c41c5"
+  },
+  "features": {
+    "files": 18,
+    "bytes": 1025787,
+    "sha256": "d7287389ce51da8ad1ef67e1d1b17139bdabbbc47e020c33a7ebf1a0eaa812bd"
+  },
+  "hair": {
+    "files": 29,
+    "bytes": 635314,
+    "sha256": "b7b3c5ec1d50210a83038011bc0e7f51881a9512e5ca9afec724f6a24a97a9e6"
+  },
+  ".": {
+    "files": 1,
+    "bytes": 98532,
+    "sha256": "56362a1dbf53f1a587e3447b43a8aa4fe53b046add6d439ea63d92485dfe454e"
+  },
+  "items": {
+    "files": 129,
+    "bytes": 168973446,
+    "sha256": "dfa687809cfc85926ae6f08b7f267fc8b346ef9af4df44bba116c82f9f309935"
+  },
+  "materials": {
+    "files": 14,
+    "bytes": 4340647,
+    "sha256": "83cff84d8e8f35b084f47c35d622c9f4773ed44786a71bef4d9b9fbfc0a4b6bf"
+  },
+  "models": {
+    "files": 24,
+    "bytes": 634250,
+    "sha256": "5857f6e1aad4d81a505fad9059020a48a77c1d494e84497b64e91882958d8bf7"
+  },
+  "motion": {
+    "files": 136,
+    "bytes": 11264249,
+    "sha256": "75ce70eb55db5db86e66502e97c99a3998dee34648d061fd6af5702c552c596d"
+  },
+  "pieces": {
+    "files": 3001,
+    "bytes": 310555526,
+    "sha256": "eb00a0e81da429b6934c286f4043fac9d08f1f862348b9b0143c3c7d1714890a"
+  },
+  "rigs": {
+    "files": 59,
+    "bytes": 191783523,
+    "sha256": "25d534beef1df3a685353f9587f7132d135b5fdbb9d8c3d266c7c8e1e85d1a8c"
+  },
+  "skin": {
+    "files": 60,
+    "bytes": 890169,
+    "sha256": "2892dac47857c8608f9596368e39efec4c9dfb4208a69a8fc03cfaba8297d200"
+  },
+  "stock": {
+    "files": 7942,
+    "bytes": 845481846,
+    "sha256": "d05cb8bad5de56461e6fdf7237a45bb3fb17c9aabf972283f46f9f7dfc30af30"
+  },
+  "templates": {
+    "files": 36,
+    "bytes": 2377521,
+    "sha256": "e10d8e3547eb86ed761ce9ac516749491f6d50f7dfe5287ef91fc43c9fe0a120"
+  },
+  "thumbnails": {
+    "files": 129,
+    "bytes": 9016621,
+    "sha256": "a31d31c6805e24bafb0652b2c289cbe22b2cf795b3ad4e984a61c0e5c1940178"
+  }
+}

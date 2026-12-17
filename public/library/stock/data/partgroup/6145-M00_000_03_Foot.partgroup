@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_000_03_Foot.partgroup",
+  "name": {
+    "localizationKey": "Model.M00.PartGroup.M00_000_03_Body",
+    "fallbackString": "Model.M00.PartGroup.M00_000_03_Body"
+  },
+  "presetId": "M00/M00_000_03_Foot.partgroup",
+  "partGroupDefinitionId": "M00/M00_000_03_Foot.partgroupdefinition",
+  "partIds": [
+    "M00/M00_000_03_Foot/M00_000_03_Foot.part"
+  ]
+}

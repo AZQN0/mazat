@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_001_01_Tops/M00_001_01_Tops.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_ClothingTops"
+  ],
+  "meshId": "M00/M00_001_01_Tops/M00_001_01_Tops/M_M00_001_01_Tops.mesh",
+  "materialIds": [
+    "M00/M00_001_01_Tops/M00_001_01_Tops/M00_001_01_Tops_01_CLOTH.material"
+  ],
+  "blendShapeValueSetId": "M00/M00_001_01_Tops/M00_001_01_Tops/M_M00_001_01_Tops.blendshapevalueset"
+}

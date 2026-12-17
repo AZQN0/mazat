@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_003_01_Body/F00_003_01_Foot.part",
+  "partCategories": [
+    "Body",
+    "HairGuideReference",
+    "SubCategory_Body",
+    "Landing"
+  ],
+  "meshId": "F00/F00_003_01_Body/F00_003_01_Foot/M_F00_000_01_Foot.mesh",
+  "materialIds": [
+    "F00/F00_003_01_Body/F00_003_01_Body/F00_003_01_Body_00_SKIN.material"
+  ],
+  "blendShapeValueSetId": "F00/F00_003_01_Body/F00_003_01_Foot/M_F00_000_01_Foot.blendshapevalueset"
+}

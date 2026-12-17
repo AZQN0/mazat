@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_002_03_Tops/M00_002_03_Tops.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_Shoes"
+  ],
+  "meshId": "M00/M00_002_03_Tops/M00_002_03_Tops/M_M00_002_03_Tops.mesh",
+  "materialIds": [
+    "M00/M00_002_03_Tops/M00_002_03_Tops/M00_002_03_Tops_01_CLOTH.material"
+  ],
+  "additionalSkeletonIds": [
+    "M00/M00_002_03_Tops/M00_002_03_Tops/1.askeleton",
+    "M00/M00_002_03_Tops/M00_002_03_Tops/2.askeleton",
+    "M00/M00_002_03_Tops/M00_002_03_Tops/3.askeleton",
+    "M00/M00_002_03_Tops/M00_002_03_Tops/4.askeleton",
+    "M00/M00_002_03_Tops/M00_002_03_Tops/5.askeleton",
+    "M00/M00_002_03_Tops/M00_002_03_Tops/6.askeleton"
+  ],
+  "attachmentIds": [
+    "M00/M00_002_03_Tops/M00_002_03_Tops/1.springbone"
+  ],
+  "blendShapeValueSetId": "M00/M00_002_03_Tops/M00_002_03_Tops/M_M00_002_03_Tops.blendshapevalueset"
+}

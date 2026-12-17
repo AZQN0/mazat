@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "Recipes/F00_000.sharedrecipe",
+  "name": {
+    "localizationKey": "Model.F00.ClothingSet.F00_000",
+    "fallbackString": "Model.F00.ClothingSet.F00_000"
+  },
+  "presetId": "Recipes/F00_000.sharedrecipe",
+  "baseModelDefinitionId": "F00.basemodeldefinition",
+  "partGroupIds": [
+    "F00/F00_Face.partgroup",
+    "F00/F00_000_00_Body.partgroup"
+  ],
+  "commonResourceDefinitionId": "F00.commonresourcedefinition"
+}

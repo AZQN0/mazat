@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_005_01_Tops.partgroup",
+  "name": {
+    "localizationKey": "Model.M00.PartGroup.M00_005_01_Tops",
+    "fallbackString": "Model.M00.PartGroup.M00_005_01_Tops"
+  },
+  "presetId": "M00/M00_005_01_Tops.partgroup",
+  "partGroupDefinitionId": "M00/M00_005_01_Tops.partgroupdefinition",
+  "partIds": [
+    "M00/M00_005_01_Tops/M00_005_01_Tops.part"
+  ],
+  "partSubCategory": "ClothingTops"
+}

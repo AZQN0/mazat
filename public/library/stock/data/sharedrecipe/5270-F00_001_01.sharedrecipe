@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "Recipes/F00_001_01.sharedrecipe",
+  "name": {
+    "localizationKey": "Model.F00.ClothingSet.F00_001_01",
+    "fallbackString": "Model.F00.ClothingSet.F00_001_01"
+  },
+  "presetId": "Recipes/F00_001_01.sharedrecipe",
+  "baseModelDefinitionId": "F00.basemodeldefinition",
+  "partGroupIds": [
+    "F00/F00_Face.partgroup",
+    "F00/F00_001_01_Body.partgroup",
+    "F00/F00_001_01_Tops.partgroup",
+    "F00/F00_001_01_AccessoryNeck.partgroup",
+    "F00/F00_001_01_Bottoms.partgroup",
+    "F00/F00_001_01_Shoes.partgroup"
+  ],
+  "commonResourceDefinitionId": "F00.commonresourcedefinition"
+}

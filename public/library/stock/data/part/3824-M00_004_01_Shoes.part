@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_004_01_Shoes/M00_004_01_Shoes.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_Shoes",
+    "Landing"
+  ],
+  "meshId": "M00/M00_004_01_Shoes/M00_004_01_Shoes/M_M00_004_01_Shoes.mesh",
+  "materialIds": [
+    "M00/M00_004_01_Shoes/M00_004_01_Shoes/M00_004_01_Shoes_01_CLOTH.material"
+  ],
+  "blendShapeValueSetId": "M00/M00_004_01_Shoes/M00_004_01_Shoes/M_M00_004_01_Shoes.blendshapevalueset"
+}

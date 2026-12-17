@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_008_02_Bottoms/F00_008_02_Bottoms.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_ClothingBottoms"
+  ],
+  "meshId": "F00/F00_008_02_Bottoms/F00_008_02_Bottoms/M_F00_008_02_Bottoms.mesh",
+  "materialIds": [
+    "F00/F00_008_02_Bottoms/F00_008_02_Bottoms/F00_008_01_Bottoms_01_CLOTH.material"
+  ],
+  "blendShapeValueSetId": "F00/F00_008_02_Bottoms/F00_008_02_Bottoms/M_F00_008_02_Bottoms.blendshapevalueset"
+}

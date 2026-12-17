@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_002_01_Body/F00_002_01_Hand.part",
+  "partCategories": [
+    "Body",
+    "HairGuideReference",
+    "SubCategory_Body"
+  ],
+  "meshId": "F00/F00_002_01_Body/F00_002_01_Hand/M_F00_000_00_Hand.mesh",
+  "materialIds": [
+    "F00/F00_002_01_Body/F00_002_01_Body/F00_002_02_Body_00_SKIN.material"
+  ],
+  "blendShapeValueSetId": "F00/F00_002_01_Body/F00_002_01_Hand/M_F00_000_00_Hand.blendshapevalueset"
+}

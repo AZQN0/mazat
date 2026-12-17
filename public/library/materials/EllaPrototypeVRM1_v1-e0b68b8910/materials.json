@@ -1,0 +1,80 @@
+[
+  {
+    "label": "FaceMouth_00_FACE",
+    "material": "N00_000_00_FaceMouth_00_FACE (Instance)",
+    "index": 0,
+    "file": "00-FaceMouth_00_FACE.png"
+  },
+  {
+    "label": "EyeIris_00_EYE",
+    "material": "N00_000_00_EyeIris_00_EYE (Instance)",
+    "index": 1,
+    "file": "01-EyeIris_00_EYE.png"
+  },
+  {
+    "label": "EyeHighlight_00_EYE",
+    "material": "N00_000_00_EyeHighlight_00_EYE (Instance)",
+    "index": 2,
+    "file": "02-EyeHighlight_00_EYE.png"
+  },
+  {
+    "label": "Face_00_SKIN",
+    "material": "N00_000_00_Face_00_SKIN (Instance)",
+    "index": 3,
+    "file": "03-Face_00_SKIN.png"
+  },
+  {
+    "label": "EyeWhite_00_EYE",
+    "material": "N00_000_00_EyeWhite_00_EYE (Instance)",
+    "index": 4,
+    "file": "04-EyeWhite_00_EYE.png"
+  },
+  {
+    "label": "FaceBrow_00_FACE",
+    "material": "N00_000_00_FaceBrow_00_FACE (Instance)",
+    "index": 5,
+    "file": "05-FaceBrow_00_FACE.png"
+  },
+  {
+    "label": "FaceEyeline_00_FACE",
+    "material": "N00_000_00_FaceEyeline_00_FACE (Instance)",
+    "index": 6,
+    "file": "06-FaceEyeline_00_FACE.png"
+  },
+  {
+    "label": "Body_00_SKIN",
+    "material": "N00_000_00_Body_00_SKIN (Instance)",
+    "index": 7,
+    "file": "07-Body_00_SKIN.png"
+  },
+  {
+    "label": "HairBack_00_HAIR",
+    "material": "N00_000_00_HairBack_00_HAIR (Instance)",
+    "index": 8,
+    "file": "08-HairBack_00_HAIR.png"
+  },
+  {
+    "label": "Shoes_01_CLOTH",
+    "material": "N00_008_01_Shoes_01_CLOTH (Instance)",
+    "index": 9,
+    "file": "09-Shoes_01_CLOTH.png"
+  },
+  {
+    "label": "Tops_01_CLOTH",
+    "material": "N00_007_01_Tops_01_CLOTH (Instance)",
+    "index": 10,
+    "file": "10-Tops_01_CLOTH.png"
+  },
+  {
+    "label": "Onepiece_00_CLOTH",
+    "material": "N00_010_01_Onepiece_00_CLOTH (Instance)",
+    "index": 11,
+    "file": "11-Onepiece_00_CLOTH.png"
+  },
+  {
+    "label": "Hair_00_HAIR",
+    "material": "N00_000_Hair_00_HAIR (Instance)",
+    "index": 12,
+    "file": "12-Hair_00_HAIR.png"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_005_01_Tops/M00_005_01_Tops.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_ClothingTops"
+  ],
+  "meshId": "M00/M00_005_01_Tops/M00_005_01_Tops/M_M00_005_01_Tops.mesh",
+  "materialIds": [
+    "M00/M00_005_01_Tops/M00_005_01_Tops/M00_005_01_Tops_01_CLOTH.material"
+  ],
+  "additionalSkeletonIds": [
+    "M00/M00_005_01_Tops/M00_005_01_Tops/1.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/2.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/3.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/4.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/5.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/6.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/7.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/8.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/9.askeleton",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/10.askeleton"
+  ],
+  "attachmentIds": [
+    "M00/M00_005_01_Tops/M00_005_01_Tops/1.springbone",
+    "M00/M00_005_01_Tops/M00_005_01_Tops/2.springbone"
+  ],
+  "blendShapeValueSetId": "M00/M00_005_01_Tops/M00_005_01_Tops/M_M00_005_01_Tops.blendshapevalueset"
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_Face/M00_Face.part",
+  "partCategories": [
+    "Face",
+    "HairGuideReference",
+    "SubCategory_Face"
+  ],
+  "meshId": "M00/M00_Face/M00_Face/M_M00_000_00_Face.mesh",
+  "materialIds": [
+    "M00/M00_Face/M00_Face/M00_000_00_FaceBrow_00_FACE.material",
+    "M00/M00_Face/M00_Face/M00_000_00_FaceMouth_00_FACE.material",
+    "M00/M00_Face/M00_Face/M00_000_00_EyeIris_00_EYE.material",
+    "M00/M00_Face/M00_Face/M00_000_00_EyeHighlight_00_EYE.material",
+    "M00/M00_Face/M00_Face/M00_000_00_EyeWhite_00_EYE.material",
+    "M00/M00_Face/M00_Face/M00_000_00_Face_00_SKIN.material",
+    "M00/M00_Face/M00_Face/M00_000_00_FaceEyelash_00_FACE.material",
+    "M00/M00_Face/M00_Face/M00_000_00_FaceEyeline_00_FACE.material"
+  ],
+  "blendShapeValueSetId": "M00/M00_Face/M00_Face/M_M00_000_00_Face.blendshapevalueset"
+}

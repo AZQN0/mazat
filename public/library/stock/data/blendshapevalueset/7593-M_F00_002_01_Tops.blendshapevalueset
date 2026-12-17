@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_002_01_Tops/F00_002_01_Tops/M_F00_002_01_Tops.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Skirt01",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtLightness",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtLightness"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Skirt02",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtTipSpread",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtTipSpread"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Skirt03",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtALine",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtALine"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Skirt04",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtLength",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtLength"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Skirt05",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtPanier",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtPanier"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Skirt06",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtStraight",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtStraight"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Sleeve01",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SleeveWidth",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SleeveWidth"
+      },
+      "shownInverted": true
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Sleeve02",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.CuffTightness",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.CuffTightness"
+      },
+      "shownInverted": true
+    },
+    {
+      "id": "Tops_01.M_F00_002_01_Tops_Flat01",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.ShoulderFlat",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.ShoulderFlat"
+      }
+    }
+  ]
+}

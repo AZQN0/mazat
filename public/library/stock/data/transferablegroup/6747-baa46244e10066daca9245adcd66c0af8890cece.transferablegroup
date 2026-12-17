@@ -1,0 +1,58 @@
+
+¼:baa46244e10066daca9245adcd66c0af8890cece.transferablegroup"ipixiv/VRoid/Face/EyeSurrounding/N00/050/TransferableGroupType.N00.Level2.EyeSurrounding.transferablegroup2E3
+1Model.N00.TransferableGroup.Level2.EyeSurrounding"EyeSurrounding:É
+ipixiv/VRoid/Face/EyeSurrounding/N00/050/TransferableGroupType.N00.Level2.EyeSurrounding.transferablegroup*InitialId-fa83eede57c249de90e4b19dfd8362ad0InitialRevision-3b7616eba99c41ceaee9b6121eb0f15a/TransferableGroupType.N00.Level2.EyeSurrounding3TransferableGroupEditType.N00.Level2.EyeSurrounding"75814950a8d42ef19fbabeed46d96c672846113a08.transferable"751f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable*W
+Level2Eye_EyePosUp5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+
+eyePosUp*[
+Level2Eye_EyePosDown5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+
+eyePosDown*W
+Level2Eye_EyePosIn5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+
+eyePosIn*Y
+Level2Eye_EyePosOut5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+	eyePosOut*W
+Level2Eye_EyeSizeX5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+
+eyeSizeX*c
+Level2Eye_EyeSizeXShrink5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+eyeSizeXShrink*W
+Level2Eye_EyeSizeY5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+
+eyeSizeY*c
+Level2Eye_EyeSizeYShrink5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+eyeSizeYShrink*c
+Level2Eye_EyeRotateInner5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+eyeRotateInner*c
+Level2Eye_EyeRotateOuter5814950a8d42ef19fbabeed46d96c672846113a08.transferable
+eyeRotateOuter*n
+#Level2EyeSurrounding_EyeOutsideDown51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeOutsideDown*j
+!Level2EyeSurrounding_EyeOutsideUp51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeOutsideUp*l
+"Level2EyeSurrounding_EyeCenterDown51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeCenterDown*h
+ Level2EyeSurrounding_EyeCenterUp51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeCenterUp*l
+"Level2EyeSurrounding_EyeInsideDown51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeInsideDown*h
+ Level2EyeSurrounding_EyeInsideUp51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeInsideUp*n
+#Level2EyeSurrounding_EyeShapeFemale51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeShapeFemale*j
+!Level2EyeSurrounding_EyeShapeMale51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeShapeMale*x
+(Level2EyeSurrounding_EyelidStraightUpper51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyelidStraightUpper*x
+(Level2EyeSurrounding_EyelidStraightLower51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyelidStraightLower*d
+Level2EyeSurrounding_EyeJitome51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+	eyeJitome*~
++Level2EyeSurrounding_EyeInsideSuppressCurve51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeInsideSuppressCurve*h
+ Level2EyeSurrounding_EyeDrooping51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable
+eyeDrooping*È
+Level2EyeSurrounding_EyelashLow51f27bdd817b5b18e7fe8f586e520c9d6b2b72763.transferable*n
+(a67f0821b0efe3f410577f6c68058cdbbf96b58aB 
+Model.N00.Face.N00.Eyelash.Low"Model.N00.Face.N00.Eyelash.Low

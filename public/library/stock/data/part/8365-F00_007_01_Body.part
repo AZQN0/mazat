@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_007_01_Body/F00_007_01_Body.part",
+  "partCategories": [
+    "Body",
+    "HairGuideReference",
+    "SubCategory_Body"
+  ],
+  "meshId": "F00/F00_007_01_Body/F00_007_01_Body/M_F00_000_00_Body.mesh",
+  "materialIds": [
+    "F00/F00_007_01_Body/F00_007_01_Body/F00_000_00_Body_00_SKIN.material"
+  ],
+  "attachmentIds": [
+    "F00/F00_007_01_Body/F00_007_01_Body/1.springbone"
+  ],
+  "blendShapeValueSetId": "F00/F00_007_01_Body/F00_007_01_Body/M_F00_000_00_Body.blendshapevalueset"
+}

@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_008_01_Tops/F00_008_01_Tops/M_F00_008_01_Tops.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_AllVolume",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.AllVolume",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.AllVolume"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_NeckFlat",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.NeckFlat",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.NeckFlat"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ShoulderCrees",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ShoulderCrees",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ShoulderCrees"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ShoulderPuff00",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ShoulderPuff00",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ShoulderPuff00"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ShoulderPuff01",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ShoulderPuff01",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ShoulderPuff01"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ShoulderUP",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ShoulderUP",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ShoulderUP"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ShoulderWide",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ShoulderWide",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ShoulderWide"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmWrinkle",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmWrinkle",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmWrinkle"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmRoll",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmRoll",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmRoll"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmFat",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmFat",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmFat"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmShort",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmShort",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmShort"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmLong",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmLong",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmLong"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmWide00",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmWide00",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmWide00"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmWide01",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmWide01",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmWide01"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmWideFlat00",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmWideFlat00",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmWideFlat00"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmWideFlat01",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmWideFlat01",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmWideFlat01"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmPuff00",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmPuff00",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmPuff00"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmPuff01",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmPuff01",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmPuff01"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_ArmSpread",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.ArmSpread",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.ArmSpread"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WestWrinkle",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WestWrinkle",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WestWrinkle"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WaistFlat",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WaistFlat",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WaistFlat"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WestThin00",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WestThin00",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WestThin00"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WestThin01",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WestThin01",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WestThin01"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WestThin02",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WestThin02",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WestThin02"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WestThin03",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WestThin03",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WestThin03"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_WestThin04",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.WestThin04",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.WestThin04"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_UnderWave",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.UnderWave",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.UnderWave"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_UnderLong",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.UnderLong",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.UnderLong"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_UnderShort",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.UnderShort",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.UnderShort"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_UnderWide",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.UnderWide",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.UnderWide"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_UnderTight",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.UnderTight",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.UnderTight"
+      }
+    },
+    {
+      "id": "Tops_01.M_F00_008_01_Tops_UnderStretch",
+      "name": {
+        "localizationKey": "Model.F00.LongCoat.BlendShape.UnderStretch",
+        "fallbackString": "Model.F00.LongCoat.BlendShape.UnderStretch"
+      }
+    }
+  ]
+}

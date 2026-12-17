@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_002_04_Tops/M00_002_04_Tops/M_M00_002_04_Tops.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Tops_04.M_M00_002_04_Tops_Skirt01",
+      "name": {
+        "localizationKey": "Model.M00.Onepiece.BlendShape.SkirtTipSpread",
+        "fallbackString": "Model.M00.Onepiece.BlendShape.SkirtTipSpread"
+      }
+    },
+    {
+      "id": "Tops_04.M_M00_002_04_Tops_Sleeve01",
+      "name": {
+        "localizationKey": "Model.M00.Onepiece.BlendShape.SleeveWidth",
+        "fallbackString": "Model.M00.Onepiece.BlendShape.SleeveWidth"
+      },
+      "shownInverted": true
+    },
+    {
+      "id": "Tops_04.M_M00_002_04_Tops_Sleeve02",
+      "name": {
+        "localizationKey": "Model.M00.Onepiece.BlendShape.CuffTightness",
+        "fallbackString": "Model.M00.Onepiece.BlendShape.CuffTightness"
+      },
+      "shownInverted": true
+    },
+    {
+      "id": "Tops_04.M_M00_002_04_Tops_Flat01",
+      "name": {
+        "localizationKey": "Model.M00.Onepiece.BlendShape.ShoulderFlat",
+        "fallbackString": "Model.M00.Onepiece.BlendShape.ShoulderFlat"
+      }
+    }
+  ]
+}

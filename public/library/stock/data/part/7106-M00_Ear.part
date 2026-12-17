@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_Face/M00_Ear.part",
+  "partCategories": [
+    "Face",
+    "HairGuideReference",
+    "SubCategory_Face"
+  ],
+  "meshId": "M00/M00_Face/M00_Ear/M_M00_000_00_Ear.mesh",
+  "materialIds": [
+    "M00/M00_Face/M00_Face/M00_000_00_Face_00_SKIN.material"
+  ],
+  "blendShapeValueSetId": "M00/M00_Face/M00_Ear/M_M00_000_00_Ear.blendshapevalueset"
+}

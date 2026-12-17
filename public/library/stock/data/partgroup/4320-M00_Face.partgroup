@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_Face.partgroup",
+  "name": {
+    "localizationKey": "Model.M00.PartGroup.M00_Face",
+    "fallbackString": "Model.M00.PartGroup.M00_Face"
+  },
+  "presetId": "M00/M00_Face.partgroup",
+  "partGroupDefinitionId": "M00/M00_Face.partgroupdefinition",
+  "partIds": [
+    "M00/M00_Face/M00_Face.part",
+    "M00/M00_Face/M00_Ear.part",
+    "M00/M00_Face/M00_EyeExtra.part"
+  ],
+  "partSubCategory": "Face"
+}

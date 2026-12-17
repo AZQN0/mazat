@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "F00_002_02_Body_00_nml",
+  "objectName": "F00_002_02_Body_00_nml",
+  "format": "RGBA8",
+  "colorSpace": "Linear",
+  "filterMode": "Bilinear",
+  "wrapModeU": "Repeat",
+  "wrapModeV": "Repeat",
+  "usage": "Normal",
+  "imageId": "F00/F00_002_01_Body/F00_002_01_Body/F00_002_02_Body_00_nml.texture.png"
+}

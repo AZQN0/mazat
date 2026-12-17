@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_003_01_Bottoms/M00_003_01_Bottoms.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_ClothingBottoms"
+  ],
+  "meshId": "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/M_M00_003_01_Bottoms.mesh",
+  "materialIds": [
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/M00_003_01_Bottoms_01_CLOTH.material"
+  ],
+  "additionalSkeletonIds": [
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/1.askeleton",
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/2.askeleton",
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/3.askeleton",
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/4.askeleton",
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/5.askeleton",
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/6.askeleton"
+  ],
+  "attachmentIds": [
+    "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/1.springbone"
+  ],
+  "blendShapeValueSetId": "M00/M00_003_01_Bottoms/M00_003_01_Bottoms/M_M00_003_01_Bottoms.blendshapevalueset"
+}

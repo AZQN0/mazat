@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "M00_003_01_Tops_01",
+  "objectName": "M00_003_01_Tops_01",
+  "format": "RGBA8",
+  "filterMode": "Bilinear",
+  "wrapModeU": "Repeat",
+  "wrapModeV": "Repeat",
+  "imageId": "M00/M00_003_01_Tops/M00_003_01_Tops/M00_003_01_Tops_01.texture.png",
+  "editType": "ColorPaint"
+}

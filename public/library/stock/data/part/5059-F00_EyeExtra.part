@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_Face/F00_EyeExtra.part",
+  "partCategories": [
+    "Face",
+    "NotEditable",
+    "SubCategory_Face"
+  ],
+  "meshId": "F00/F00_Face/F00_EyeExtra/M_F00_000_00_EyeExtra.mesh",
+  "materialIds": [
+    "F00/F00_Face/F00_EyeExtra/F00_000_00_EyeExtra_01_EYE.material"
+  ],
+  "blendShapeValueSetId": "F00/F00_Face/F00_EyeExtra/M_F00_000_00_EyeExtra.blendshapevalueset"
+}

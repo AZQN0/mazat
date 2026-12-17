@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "presetMaterialId": "F00/F00_004_01_Shoes/F00_004_01_Shoes/F00_004_01_Shoes_01_CLOTH.material",
+  "objectName": "F00_004_01_Shoes_01_CLOTH",
+  "name": {
+    "localizationKey": "Model.F00.Material.F00_004_01_Shoes_01_CLOTH",
+    "fallbackString": "Model.F00.Material.F00_004_01_Shoes_01_CLOTH"
+  },
+  "shaderId": "Shared/Shaders/VRM/MToon",
+  "renderQueue": 2450,
+  "shaderKeywords": [
+    "MTOON_OUTLINE_COLOR_FIXED",
+    "MTOON_OUTLINE_WIDTH_WORLD",
+    "_ALPHATEST_ON",
+    "_NORMALMAP"
+  ],
+  "colorArrayParameters": {
+    "_Color": {
+      "values": [
+        {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        }
+      ]
+    },
+    "_ShadeColor": {
+      "values": [
+        {
+          "r": 0.8117647,
+          "g": 0.8392157,
+          "b": 0.968627453,
+          "a": 1
+        }
+      ]
+    },
+    "_EmissionColor": {
+      "values": [
+        {}
+      ]
+    },
+    "_OutlineColor": {
+      "values": [
+        {
+          "r": 0.274509817,
+          "g": 0.09019608,
+          "b": 0.1254902,
+          "a": 1
+        }
+      ]
+    }
+  },
+  "floatArrayParameters": {
+    "_Cutoff": {
+      "values": [
+        0.5
+      ]
+    },
+    "_BumpScale": {
+      "values": [
+        1
+      ]
+    },
+    "_ReceiveShadowRate": {
+      "values": [
+        1
+      ]
+    },
+    "_ShadingGradeRate": {
+      "values": [
+        1
+      ]
+    },
+    "_ShadeShift": {
+      "values": [
+        -0.3
+      ]
+    },
+    "_ShadeToony": {
+      "values": [
+        0
+      ]
+    },
+    "_LightColorAttenuation": {
+      "values": [
+        0
+      ]
+    },
+    "_IndirectLightIntensity": {
+      "values": [
+        0.1
+      ]
+    },
+    "_OutlineWidth": {
+      "values": [
+        0.075
+      ]
+    },
+    "_OutlineScaledMaxDistance": {
+      "values": [
+        1
+      ]
+    },
+    "_OutlineLightingMix": {
+      "values": [
+        1
+      ]
+    },
+    "_DebugMode": {
+      "values": [
+        0
+      ]
+    },
+    "_BlendMode": {
+      "values": [
+        1
+      ]
+    },
+    "_OutlineWidthMode": {
+      "values": [
+        1
+      ]
+    },
+    "_OutlineColorMode": {
+      "values": [
+        0
+      ]
+    },
+    "_CullMode": {
+      "values": [
+        0
+      ]
+    },
+    "_OutlineCullMode": {
+      "values": [
+        1
+      ]
+    },
+    "_SrcBlend": {
+      "values": [
+        1
+      ]
+    },
+    "_DstBlend": {
+      "values": [
+        0
+      ]
+    },
+    "_ZWrite": {
+      "values": [
+        1
+      ]
+    }
+  },
+  "textureParameters": {
+    "_MainTex": {
+      "body": {
+        "textureId": "F00/F00_004_01_Shoes/F00_004_01_Shoes/F00_004_01_Shoes_01.texture",
+        "textureOffset": {},
+        "textureScale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    "_ShadeTexture": {
+      "body": {
+        "textureId": "F00/F00_004_01_Shoes/F00_004_01_Shoes/F00_004_01_Shoes_01.texture",
+        "textureOffset": {},
+        "textureScale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    "_BumpMap": {
+      "body": {
+        "textureId": "common:Shared/Textures/Shader_NoneNormal",
+        "textureOffset": {},
+        "textureScale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    "_ReceiveShadowTexture": {},
+    "_ShadingGradeTexture": {},
+    "_SphereAdd": {
+      "body": {
+        "textureId": "common:Shared/Textures/Matcap_Rim",
+        "textureOffset": {},
+        "textureScale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    "_EmissionMap": {
+      "body": {
+        "textureId": "common:Shared/Textures/Shader_NoneBlack",
+        "textureOffset": {},
+        "textureScale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    "_OutlineWidthTexture": {}
+  },
+  "colorParameterEditInfos": [
+    {
+      "name": {
+        "localizationKey": "Common.Color.Base",
+        "fallbackString": "Color"
+      },
+      "parameterNames": [
+        "_Color"
+      ]
+    },
+    {
+      "name": {
+        "localizationKey": "Common.Color.Shade",
+        "fallbackString": "Shade Color"
+      },
+      "parameterNames": [
+        "_ShadeColor"
+      ]
+    }
+  ],
+  "textureParameterEditInfos": [
+    {
+      "name": {
+        "localizationKey": "Common.Editable.Texture",
+        "fallbackString": "Texture"
+      },
+      "parameterNames": [
+        "_MainTex",
+        "_ShadeTexture"
+      ]
+    }
+  ],
+  "guideTextureId": "F00/F00_004_01_Shoes/F00_004_01_Shoes/F00_004_01_Shoes_01_UV.texture"
+}

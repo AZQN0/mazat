@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_008_02_Bottoms.partgroup",
+  "name": {
+    "localizationKey": "Model.M00.PartGroup.M00_008_02_Bottoms",
+    "fallbackString": "Model.M00.PartGroup.M00_008_02_Bottoms"
+  },
+  "presetId": "M00/M00_008_02_Bottoms.partgroup",
+  "partGroupDefinitionId": "M00/M00_008_02_Bottoms.partgroupdefinition",
+  "partIds": [
+    "M00/M00_008_02_Bottoms/M00_008_02_Bottoms.part"
+  ],
+  "partSubCategory": "ClothingBottoms"
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_002_02_Tops/F00_002_02_Tops/M_F00_002_02_Tops.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Skirt01",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtLightness",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtLightness"
+      }
+    },
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Skirt02",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtTipSpread",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtTipSpread"
+      }
+    },
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Skirt03",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtALine",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtALine"
+      }
+    },
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Skirt04",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtLength",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtLength"
+      }
+    },
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Skirt05",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtPanier",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtPanier"
+      }
+    },
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Skirt06",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.SkirtStraight",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.SkirtStraight"
+      }
+    },
+    {
+      "id": "Tops_02.M_F00_002_02_Tops_Flat01",
+      "name": {
+        "localizationKey": "Model.F00.Onepiece.BlendShape.ShoulderFlat",
+        "fallbackString": "Model.F00.Onepiece.BlendShape.ShoulderFlat"
+      }
+    }
+  ]
+}

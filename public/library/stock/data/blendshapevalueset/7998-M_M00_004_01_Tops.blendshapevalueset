@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_004_01_Tops/M00_004_01_Tops/M_M00_004_01_Tops.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Tops_01.M_M00_004_01_Tops_SleeveNarrow",
+      "name": {
+        "localizationKey": "Model.M00.Formal1.BlendShape.SleeveNarrow",
+        "fallbackString": "Model.M00.Formal1.BlendShape.SleeveNarrow"
+      },
+      "value": 100
+    },
+    {
+      "id": "Tops_01.M_M00_004_01_Tops_WaistNarrow",
+      "name": {
+        "localizationKey": "Model.M00.Formal1.BlendShape.WaistNarrow",
+        "fallbackString": "Model.M00.Formal1.BlendShape.WaistNarrow"
+      },
+      "value": 100
+    },
+    {
+      "id": "Tops_01.M_M00_004_01_Tops_HeightLong",
+      "name": {
+        "localizationKey": "Model.M00.Formal1.BlendShape.HeightLong",
+        "fallbackString": "Model.M00.Formal1.BlendShape.HeightLong"
+      }
+    }
+  ]
+}

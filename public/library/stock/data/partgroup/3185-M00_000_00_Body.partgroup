@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_000_00_Body.partgroup",
+  "name": {
+    "localizationKey": "Model.M00.PartGroup.M00_000_00_Body",
+    "fallbackString": "Model.M00.PartGroup.M00_000_00_Body"
+  },
+  "presetId": "M00/M00_000_00_Body.partgroup",
+  "partGroupDefinitionId": "M00/M00_000_00_Body.partgroupdefinition",
+  "partIds": [
+    "M00/M00_000_00_Body/M00_000_00_Body.part",
+    "M00/M00_000_00_Body/M00_000_00_Foot.part",
+    "M00/M00_000_00_Body/M00_000_00_Hand.part",
+    "M00/M00_000_00_Body/M00_000_00_Head.part"
+  ]
+}

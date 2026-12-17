@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_003_01_AccessoryNeck/F00_003_01_AccessoryNeck.part",
+  "partCategories": [
+    "Clothing",
+    "HairGuideReference",
+    "SubCategory_AccessoryNeck"
+  ],
+  "meshId": "F00/F00_003_01_AccessoryNeck/F00_003_01_AccessoryNeck/M_F00_003_01_Accessory_Tie.mesh",
+  "materialIds": [
+    "F00/F00_003_01_AccessoryNeck/F00_003_01_AccessoryNeck/F00_003_01_Accessory_Tie_01_CLOTH.material"
+  ],
+  "blendShapeValueSetId": "F00/F00_003_01_AccessoryNeck/F00_003_01_AccessoryNeck/M_F00_003_01_Accessory_Tie.blendshapevalueset"
+}

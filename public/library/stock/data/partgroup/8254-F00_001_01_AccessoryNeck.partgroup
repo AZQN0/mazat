@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_001_01_AccessoryNeck.partgroup",
+  "name": {
+    "localizationKey": "Model.F00.PartGroup.F00_001_01_AccessoryNeck",
+    "fallbackString": "Model.F00.PartGroup.F00_001_01_AccessoryNeck"
+  },
+  "presetId": "F00/F00_001_01_AccessoryNeck.partgroup",
+  "partGroupDefinitionId": "F00/F00_001_01_AccessoryNeck.partgroupdefinition",
+  "partIds": [
+    "F00/F00_001_01_AccessoryNeck/F00_001_01_AccessoryNeck.part"
+  ],
+  "partSubCategory": "AccessoryNeck"
+}

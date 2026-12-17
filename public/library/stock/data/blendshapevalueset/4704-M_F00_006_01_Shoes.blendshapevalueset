@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_006_01_Shoes/F00_006_01_Shoes/M_F00_006_01_Shoes.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Shoes_01.M_F00_006_01_Shoes_Hi",
+      "name": {
+        "localizationKey": "Model.F00.Casual2.BlendShape.ShoesHi",
+        "fallbackString": "Model.F00.Casual2.BlendShape.ShoesHi"
+      }
+    },
+    {
+      "id": "Shoes_01.M_F00_006_01_Shoes_Low",
+      "name": {
+        "localizationKey": "Model.F00.Casual2.BlendShape.ShoesLow",
+        "fallbackString": "Model.F00.Casual2.BlendShape.ShoesLow"
+      }
+    }
+  ]
+}

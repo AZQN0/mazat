@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_004_01_Shoes.partgroup",
+  "name": {
+    "localizationKey": "Model.F00.PartGroup.F00_004_01_Shoes",
+    "fallbackString": "Model.F00.PartGroup.F00_004_01_Shoes"
+  },
+  "presetId": "F00/F00_004_01_Shoes.partgroup",
+  "partGroupDefinitionId": "F00/F00_004_01_Shoes.partgroupdefinition",
+  "partIds": [
+    "F00/F00_004_01_Shoes/F00_004_01_Shoes.part"
+  ],
+  "partSubCategory": "Shoes"
+}

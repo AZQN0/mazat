@@ -1,6 +1,8 @@
 node_modules/
 dist/
-public/library/
+/recent-characters/
+/recent-characters.json
+/recents.json
 exports/
 site/generated/
 __pycache__/
@@ -9,7 +11,9 @@ Thumbs.db
 *.vrm
 *.vrma
 *.vroid*
+!/public/library/items/*.vroidcustomitem
 *.blend*
+!/public/library/stock/data/blendshapevalueset/*.blendshapevalueset
 *.avatar.json
 *.zip
 *.log

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_003_02_Tops/M00_003_02_Tops/M_M00_003_02_Tops.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Tops_02.M_M00_003_Tops_02_Sleeve1",
+      "name": {
+        "localizationKey": "Model.M00.UniformLongSleeve.BlendShape.CuffTightness",
+        "fallbackString": "Model.M00.UniformLongSleeve.BlendShape.CuffTightness"
+      },
+      "value": 100
+    },
+    {
+      "id": "Tops_02.M_M00_003_Tops_02_Sleeve2",
+      "name": {
+        "localizationKey": "Model.M00.UniformLongSleeve.BlendShape.SleeveCrease",
+        "fallbackString": "Model.M00.UniformLongSleeve.BlendShape.SleeveCrease"
+      },
+      "value": 100
+    }
+  ]
+}

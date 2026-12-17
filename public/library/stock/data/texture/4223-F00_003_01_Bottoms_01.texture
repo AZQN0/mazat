@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "F00_003_01_Bottoms_01",
+  "objectName": "F00_003_01_Bottoms_01",
+  "format": "RGBA8",
+  "filterMode": "Bilinear",
+  "wrapModeU": "Repeat",
+  "wrapModeV": "Repeat",
+  "imageId": "F00/F00_003_01_Bottoms/F00_003_01_Bottoms/F00_003_01_Bottoms_01.texture.png",
+  "editType": "ColorPaint"
+}

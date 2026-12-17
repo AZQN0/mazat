@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "M00/M00_002_01_Body/M00_002_01_Body.part",
+  "partCategories": [
+    "Body",
+    "HairGuideReference",
+    "SubCategory_Body"
+  ],
+  "meshId": "M00/M00_002_01_Body/M00_002_01_Body/M_M00_000_00_Body.mesh",
+  "materialIds": [
+    "M00/M00_002_01_Body/M00_002_01_Body/M00_002_02_Body_00_SKIN.material"
+  ],
+  "blendShapeValueSetId": "M00/M00_002_01_Body/M00_002_01_Body/M_M00_000_00_Body.blendshapevalueset"
+}

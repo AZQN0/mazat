@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "M00_001_01_Accessory_Tie_01",
+  "objectName": "M00_001_01_Accessory_Tie_01",
+  "format": "RGBA8",
+  "filterMode": "Bilinear",
+  "wrapModeU": "Repeat",
+  "wrapModeV": "Repeat",
+  "imageId": "M00/M00_001_01_AccessoryNeck/M00_001_01_AccessoryNeck/M00_001_01_Accessory_Tie_01.texture.png",
+  "editType": "ColorPaint"
+}

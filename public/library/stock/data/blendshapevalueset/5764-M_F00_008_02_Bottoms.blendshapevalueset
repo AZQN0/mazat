@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "F00/F00_008_02_Bottoms/F00_008_02_Bottoms/M_F00_008_02_Bottoms.blendshapevalueset",
+  "keys": [
+    {
+      "id": "Bottoms_02.M_F00_008_02_Bottoms_Crease",
+      "name": {
+        "localizationKey": "Model.F00.UniformPants.BlendShape.PantsCrease",
+        "fallbackString": "Model.F00.UniformPants.BlendShape.PantsCrease"
+      },
+      "value": 100
+    },
+    {
+      "id": "Bottoms_02.M_F00_008_02_Bottoms_Wide",
+      "name": {
+        "localizationKey": "Model.F00.UniformPants.BlendShape.PantsWidth",
+        "fallbackString": "Model.F00.UniformPants.BlendShape.PantsWidth"
+      }
+    },
+    {
+      "id": "Bottoms_02.M_F00_008_02_Bottoms_ShoesOut",
+      "name": {
+        "localizationKey": "Model.F00.UniformPants.BlendShape.ShoesOut",
+        "fallbackString": "Model.F00.UniformPants.BlendShape.ShoesOut"
+      }
+    },
+    {
+      "id": "Bottoms_02.M_F00_008_02_Bottoms_ShoesIn",
+      "name": {
+        "localizationKey": "Model.F00.UniformPants.BlendShape.ShoesIn",
+        "fallbackString": "Model.F00.UniformPants.BlendShape.ShoesIn"
+      }
+    }
+  ]
+}
