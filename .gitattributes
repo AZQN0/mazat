@@ -1,0 +1,12 @@
+*.command text eol=lf
+*.cmd text eol=crlf
+
+# Keep binary resources and library descriptors byte-identical on every OS.
+/public/library/** -text -diff
+*.mp4 binary
+*.webp binary
+*.jpg binary
+*.ico binary
+*.png binary
+*.gif binary
+/src/integration/** text eol=lf
