@@ -1,3 +1,4 @@
+import { qazmonProportions } from "../src/qazmon.js";
 import { applyMazatStyle } from "../src/integration/loader.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -84,6 +85,27 @@ for (const base of ["Rimor", "Yvette-Proto"]) {
     assert.equal(original.doc.asset.extras.mazatBuild, "Sculpt");
   });
 }
+
+test("Qazmon ratios independently adjust a rig", async () => {
+  const p = { ...sculptStarter("Tio"), build: "Qazmon" };
+  const neutral = readAvatar(await compose(p, lib, load));
+  const controls = { headSize: 50, legLength: 65, armLength: 50, handSize: 35, footSize: -80, bodyWidth: 42 };
+  const variant = { ...p, values: { ...p.values, ...controls } };
+  const m = readAvatar(await compose(variant, lib, load));
+  assert.ok(checkBindPose(m) > checkBindPose(neutral) + 0.035);
+  assert.ok(bounds(m, /_Face_00_SKIN/).max[0] > bounds(neutral, /_Face_00_SKIN/).max[0]);
+  const source = readAvatar(await compose({ ...p, build: "Sculpt" }, lib, load));
+  const raw = qazmonProportions(source);
+  const adjusted = key => qazmonProportions(source, { [key]: 100 });
+  for (const [key,x,y,z,k] of [
+    ["midsection", .12, 1.03, .09, 2], ["armLength", .63, 1.43, 0, 0], ["handSize", .82, 1.43, 0, 0],
+    ["footSize", .085, .06, .14, 2], ["bodyWidth", .1, 1.08, .08, 0],
+  ]) {
+    assert.ok(adjusted(key).body(x,y,z)[k] > raw.body(x,y,z)[k], key);
+  }
+  assert.deepEqual(adjusted("handSize").body(.48,1.43,0), raw.body(.48,1.43,0));
+  assert.deepEqual(adjusted("legLength").body(.1,0,0), raw.body(.1,0,0));
+});
 
 test("the Three.js preview adds soft reflections to leather and leaves eyes alone", () => {
   const mat = name => ({ isMToonMaterial: true, name, onBeforeCompile() {}, customProgramCacheKey: () => "base" });

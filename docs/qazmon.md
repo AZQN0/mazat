@@ -19,6 +19,22 @@ Run `node tools/create.mjs exports/example.json field-study` to write the projec
 
 The deformation in [qazmon.js](../src/qazmon.js) uses the skull cap and iris positions as anchors. It lowers the pelvis and shoulders, adjusts the limbs and widens each foot around the ankle. The same mapping moves the joints, clothing and facial expression endpoints. Each normal follows the local surface deformation. The shape works with both fitted starters and the existing physique controls.
 
+### Proportions
+
+In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. The seven sliders live in the project’s `values` object and accept numbers from -100 to 100. A missing value is equivalent to zero. Existing projects keep their original shape. Changing the physique preset preserves these ratios.
+
+| Slider | Project key | Increasing the value |
+| --- | --- | --- |
+| Head size | `headSize` | Enlarges the head and hair around a pivot below the eyes |
+| Body width | `bodyWidth` | Broadens the trunk and moves the arms outward |
+| Abdomen volume | `midsection` | Adds width and forward depth around the waist |
+| Leg length | `legLength` | Raises the pelvis while keeping the feet in place |
+| Arm length | `armLength` | Extends the reach up to the wrist |
+| Hand size | `handSize` | Enlarges the hands from the wrist |
+| Foot size | `footSize` | Scales each foot and blends into the ankle |
+
+Use a front view to check span and a side view to check depth. Measure the same landmarks and pose before comparing variants. Hats and thick soles change the visible height. Review the collar, cuffs and trouser legs after large changes.
+
 ## Materials
 
 The VRM contains MToon shading, outlines, rim parameters and face textures. The [Three.js loader](../src/integration/loader.mjs) adds soft directional lighting and distinct highlights for hair, skin, fabric and leather. Use the same loader for close visual comparisons. Other engines using only MToon may render different highlights.

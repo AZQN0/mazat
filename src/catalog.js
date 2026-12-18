@@ -78,7 +78,17 @@ export const brows = [
   101, 151, 145, 153, 115, 156, 121, 133, 110, 126, 148, 130,
 ];
 export const irises = ["Yvette", "Rimor", "Ella", "Raya", "Samira", "Astrid"];
+export const qazmonControls = {
+  headSize: "Head size",
+  bodyWidth: "Body width",
+  midsection: "Abdomen volume",
+  legLength: "Leg length",
+  armLength: "Arm length",
+  handSize: "Hand size",
+  footSize: "Foot size",
+};
 export const features = {
+  ...qazmonControls,
   eyeSize: "Eye size",
   spacing: "Eye spacing",
   tilt: "Outer corner",

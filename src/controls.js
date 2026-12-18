@@ -28,6 +28,7 @@ import { selectPiece, clothes, styles } from "./pieces.js";
 import {
   cast,
   features,
+  qazmonControls,
   findModel,
   brows,
   irises,
@@ -62,7 +63,7 @@ export const groups = {
     "mouth",
   ],
   Hair: ["hairLength", "hairVolume"],
-  Body: bodyKeys,
+  Body: [...bodyKeys, ...Object.keys(qazmonControls)],
   Clothes: [],
 };
 export function resetSection(p, initial, tab) {
@@ -98,7 +99,7 @@ export function resetSection(p, initial, tab) {
     if (initial.sculpt) p.sculpt = structuredClone(initial.sculpt);
     else delete p.sculpt;
     if (usesSculpt(initial.build))
-      for (const key of bodyKeys)
+      for (const key of groups.Body)
         if (Object.hasOwn(initial.values, key))
           p.values[key] = initial.values[key];
   }
@@ -750,6 +751,10 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         grid.append(btn);
       }
       root.append(grid);
+      if (p.build === "Qazmon") {
+        heading("Proportions");
+        sliders(Object.keys(qazmonControls));
+      }
       for (const [group, keys] of Object.entries(sculptGroups(stock.body))) {
         heading(group);
         sliders(keys, sculpt);
@@ -781,7 +786,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
     }
     if (!sculptEnabled && parts.face && parts.body) {
       heading("Proportions");
-      sliders(groups.Body);
+      sliders(bodyKeys);
     }
   } else if (tab === "Clothes") {
     if (stock) rack(false);
