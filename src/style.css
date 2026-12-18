@@ -154,8 +154,7 @@ body:has(#landing:not([hidden])) #home {
   backdrop-filter: blur(12px);
   border-radius: 22px;
 }
-.split button,
-#open-library {
+.split button {
   border-radius: 22px;
 }
 #home-actions .split .icon {
@@ -619,7 +618,6 @@ dialog.style-chooser {
     linear-gradient(150deg, #623d67, #e68486 53%, #ffcd82);
 }
 .ps2:before {
-  image-rendering: pixelated;
   background: url("../public/library/models/ps2-portrait.webp") center / cover no-repeat,
     radial-gradient(ellipse at 48% 44%, #a8a1bb, #504e68 67%, #272638);
 }
@@ -671,6 +669,12 @@ textarea {
   font-size: 13px;
   line-height: 1.7;
   margin-bottom: 18px;
+}
+.agent-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 #library {
   width: min(1000px, 95vw);
@@ -1518,13 +1522,8 @@ dialog[open]::backdrop {
   #home-actions .quiet {
     padding: 0 9px;
   }
-  #home-actions :is(.split, #open-library) {
+  #home-actions .split {
     background: #1a1a1cba;
-  }
-  #home-actions #open-library {
-    font-size: 0;
-    gap: 0;
-    width: 39px;
   }
   #templates,
   #recent {

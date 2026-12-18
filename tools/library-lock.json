@@ -1,8 +1,8 @@
 {
   "cel": {
-    "files": 593,
-    "bytes": 91579942,
-    "sha256": "b050e30b0f6758a40eae49d946dce82cc880e376c0f5ee81438f4a46432c41c5"
+    "files": 591,
+    "bytes": 90720212,
+    "sha256": "ff57f2022cadf133a6d568f4fed65e840d45449f3e15726f31f3b8179bf160ba"
   },
   "features": {
     "files": 18,
@@ -16,13 +16,13 @@
   },
   ".": {
     "files": 1,
-    "bytes": 98532,
-    "sha256": "56362a1dbf53f1a587e3447b43a8aa4fe53b046add6d439ea63d92485dfe454e"
+    "bytes": 96489,
+    "sha256": "ce7cd1735e774b846b42e34712d670807be7abea1df786de6651477958b83bcf"
   },
   "items": {
-    "files": 129,
-    "bytes": 168973446,
-    "sha256": "dfa687809cfc85926ae6f08b7f267fc8b346ef9af4df44bba116c82f9f309935"
+    "files": 125,
+    "bytes": 163333141,
+    "sha256": "a6e9f0262aff67a7ea491916255fe4d9a629cbb401c678f436dd2a2b1f7dde16"
   },
   "materials": {
     "files": 14,
@@ -31,8 +31,8 @@
   },
   "models": {
     "files": 24,
-    "bytes": 634250,
-    "sha256": "5857f6e1aad4d81a505fad9059020a48a77c1d494e84497b64e91882958d8bf7"
+    "bytes": 735592,
+    "sha256": "9531afb701ff37789485487e97a652efe15a54b0cce19af00c7ee8e3cf17fbce"
   },
   "motion": {
     "files": 136,
@@ -40,9 +40,9 @@
     "sha256": "75ce70eb55db5db86e66502e97c99a3998dee34648d061fd6af5702c552c596d"
   },
   "pieces": {
-    "files": 3001,
-    "bytes": 310555526,
-    "sha256": "eb00a0e81da429b6934c286f4043fac9d08f1f862348b9b0143c3c7d1714890a"
+    "files": 2974,
+    "bytes": 307339729,
+    "sha256": "6a8f52a4c6076af94e1274ca3cb28d1a420ddc617a68716716d1c1088cd41871"
   },
   "rigs": {
     "files": 59,
@@ -61,12 +61,12 @@
   },
   "templates": {
     "files": 36,
-    "bytes": 2377521,
-    "sha256": "e10d8e3547eb86ed761ce9ac516749491f6d50f7dfe5287ef91fc43c9fe0a120"
+    "bytes": 2673005,
+    "sha256": "4595067f7fa60795548029e42c4e4c544359870fcee9a48ea64febf10cdac067"
   },
   "thumbnails": {
-    "files": 129,
-    "bytes": 9016621,
-    "sha256": "a31d31c6805e24bafb0652b2c289cbe22b2cf795b3ad4e984a61c0e5c1940178"
+    "files": 125,
+    "bytes": 8557602,
+    "sha256": "ab70405980908a5752be18d817402793298eda275563f60226148ada706dcce5"
   }
 }

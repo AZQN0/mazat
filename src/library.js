@@ -95,12 +95,6 @@ export function libraryBrowser(library, bytes) {
       }
     }
   }
-  $("open-library").onclick = () => {
-    if (library) {
-      showItems();
-      $("library").showModal();
-    }
-  };
   $("close").onclick = () => $("library").close();
   $("filter").oninput = $("collection").onchange = () => {
     limit = 48;
@@ -109,5 +103,9 @@ export function libraryBrowser(library, bytes) {
   $("more").onclick = () => {
     limit += 48;
     showItems();
+  };
+  return () => {
+    showItems();
+    $("library").showModal();
   };
 }

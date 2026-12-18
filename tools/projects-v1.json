@@ -1,0 +1,552 @@
+[
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "mika",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Mika",
+    "base": "Ella",
+    "outfit": "Ella",
+    "style": "Ella",
+    "tone": 11,
+    "hair": "Medium Brown",
+    "iris": "Samira",
+    "eyeColor": "#855831",
+    "lip": "#743a3e",
+    "brow": 110,
+    "wear": {
+      "InnerBottom": "InnerBottom-001",
+      "InnerTop": "InnerTop-005",
+      "Tops": "Tops-007",
+      "Bottoms": "Bottoms-004",
+      "Shoes": "Shoes-007"
+    },
+    "locks": {
+      "AllHair": "AllHair-230"
+    },
+    "values": {
+      "eyeSize": 9,
+      "tilt": -7,
+      "jaw": -6,
+      "hairVolume": 12
+    },
+    "tints": {},
+    "textures": {},
+    "sculpt": {
+      "preset": "Slim",
+      "values": {}
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "elio",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Elio",
+    "base": "Rimor",
+    "outfit": "Rimor",
+    "style": "Rimor",
+    "tone": 18,
+    "hair": "Black",
+    "iris": "Rimor",
+    "eyeColor": "#568476",
+    "lip": "#743a3e",
+    "brow": 151,
+    "wear": {
+      "InnerBottom": "InnerBottom-Default",
+      "Tops": "Tops-001",
+      "Bottoms": "Bottoms-001",
+      "Shoes": "Shoes-007"
+    },
+    "locks": {
+      "AllHair": "AllHair-231"
+    },
+    "values": {
+      "eyeSize": -8,
+      "browHeight": -9,
+      "jaw": 12,
+      "shoulders": 19,
+      "hairVolume": 15
+    },
+    "tints": {},
+    "textures": {},
+    "sculpt": {
+      "preset": "Athletic",
+      "values": {
+        "frame": 19
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "akane",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Akane",
+    "base": "Yvette-Proto",
+    "outfit": "Yvette-Proto",
+    "style": "Yvette-Proto",
+    "tone": 10,
+    "hair": "Black",
+    "iris": "Raya",
+    "eyeColor": "#e7843a",
+    "lip": "#743a3e",
+    "brow": 145,
+    "wear": {
+      "InnerBottom": "InnerBottom-001",
+      "InnerTop": "InnerTop-005",
+      "Onepiece": "Onepiece-105",
+      "Shoes": "Shoes-111"
+    },
+    "locks": {
+      "AllHair": "AllHair-235"
+    },
+    "values": {
+      "eyeSize": 22,
+      "tilt": 39,
+      "jaw": -28,
+      "chin": 13,
+      "browAngle": 23,
+      "hairVolume": 24,
+      "waist": -20,
+      "hips": 18
+    },
+    "tints": {},
+    "textures": {},
+    "sculpt": {
+      "preset": "Curvy",
+      "values": {
+        "waist": -20,
+        "hips": 18
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "ren",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Ren",
+    "base": "Tio",
+    "outfit": "Tio",
+    "style": "Tio",
+    "tone": 17,
+    "hair": "Black",
+    "iris": "Astrid",
+    "eyeColor": "#e89f59",
+    "lip": "#743a3e",
+    "brow": 126,
+    "wear": {
+      "InnerBottom": "InnerBottom-Default",
+      "Onepiece": "Onepiece-101",
+      "Shoes": "Shoes-105"
+    },
+    "locks": {
+      "AllHair": "AllHair-232"
+    },
+    "values": {
+      "browHeight": -25,
+      "browAngle": -29,
+      "eyeSize": -26,
+      "tilt": 32,
+      "jaw": -23,
+      "chin": 33,
+      "shoulders": 10,
+      "hairLength": 16
+    },
+    "tints": {},
+    "textures": {},
+    "sculpt": {
+      "preset": "Slim",
+      "values": {
+        "frame": 10
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "lumi",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Lumi",
+    "base": "Raya",
+    "outfit": "Raya",
+    "style": "Raya",
+    "tone": 19,
+    "hair": "Pink",
+    "iris": "Ella",
+    "eyeColor": "#2aa184",
+    "lip": "#743a3e",
+    "brow": 133,
+    "wear": {
+      "InnerBottom": "InnerBottom-001",
+      "InnerTop": "InnerTop-005",
+      "Onepiece": "Onepiece-108",
+      "Shoes": "Shoes-118",
+      "AccessoryArm": "AccessoryArm-105"
+    },
+    "locks": {
+      "AllHair": "AllHair-246"
+    },
+    "values": {
+      "tilt": -18,
+      "eyeSize": 21,
+      "mouth": -9,
+      "jaw": -18,
+      "hips": 14,
+      "hairVolume": 25,
+      "hairLength": 28
+    },
+    "tints": {},
+    "textures": {},
+    "sculpt": {
+      "preset": "Slim",
+      "values": {
+        "hips": 14
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "ciel",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Ciel",
+    "base": "Tio",
+    "outfit": "Tio",
+    "style": "Tio",
+    "tone": 7,
+    "hair": "Blond",
+    "iris": "Rimor",
+    "eyeColor": "#376bdf",
+    "lip": "#743a3e",
+    "brow": 101,
+    "wear": {
+      "InnerBottom": "InnerBottom-Default",
+      "Tops": "Tops-154",
+      "Bottoms": "Bottoms-147",
+      "Shoes": "Shoes-007"
+    },
+    "locks": {
+      "AllHair": "AllHair-251"
+    },
+    "values": {
+      "eyeSize": -9,
+      "spacing": 15,
+      "browHeight": -36,
+      "tilt": 27,
+      "jaw": 33,
+      "shoulders": 56,
+      "waist": -10,
+      "hairLength": -12
+    },
+    "tints": {
+      "Shoes-007.0": "#271c24"
+    },
+    "textures": {},
+    "sculpt": {
+      "preset": "Muscular",
+      "values": {
+        "frame": 56,
+        "waist": -10
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "dahlia",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Dahlia",
+    "base": "Samira",
+    "outfit": "Samira",
+    "style": "Samira",
+    "tone": 26,
+    "hair": "Cool Red",
+    "iris": "Yvette",
+    "eyeColor": "#86c3f9",
+    "lip": "#743a3e",
+    "brow": 115,
+    "wear": {
+      "InnerBottom": "InnerBottom-001",
+      "InnerTop": "InnerTop-005",
+      "Tops": "Tops-028",
+      "Bottoms": "Bottoms-143",
+      "Shoes": "Shoes-012",
+      "AccessoryNeck": "AccessoryNeck-120",
+      "AccessoryArm": "AccessoryArm-111"
+    },
+    "locks": {
+      "AllHair": "AllHair-229"
+    },
+    "values": {
+      "eyeSize": -19,
+      "tilt": 43,
+      "spacing": 9,
+      "browAngle": 24,
+      "chin": 20,
+      "waist": -24,
+      "hips": 5,
+      "hairLength": 21,
+      "hairVolume": 12
+    },
+    "tints": {},
+    "textures": {},
+    "sculpt": {
+      "preset": "Athletic",
+      "values": {
+        "waist": -24,
+        "hips": 5
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Sculpt",
+    "rigPreset": "zephyr",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Zephyr",
+    "base": "Rimor",
+    "outfit": "Rimor",
+    "style": "Rimor",
+    "tone": 29,
+    "hair": "White",
+    "iris": "Rimor",
+    "eyeColor": "#45bcba",
+    "lip": "#743a3e",
+    "brow": 153,
+    "wear": {
+      "InnerBottom": "InnerBottom-Default",
+      "Tops": "Tops-153c3ae7055ec2e0",
+      "Bottoms": "Bottoms-118",
+      "Shoes": "Shoes-Default",
+      "AccessoryNeck": "AccessoryNeck-119",
+      "InnerTop": "InnerTop-003"
+    },
+    "locks": {
+      "AllHair": "AllHair-79e95dc780163479"
+    },
+    "values": {
+      "eyeSize": -17,
+      "spacing": 19,
+      "tilt": 27,
+      "browAngle": 31,
+      "shoulders": 52,
+      "jaw": 33,
+      "mouth": 17,
+      "hairVolume": 52
+    },
+    "tints": {
+      "InnerTop-003.layer": "#f4f2ec"
+    },
+    "textures": {},
+    "sculpt": {
+      "preset": "Athletic",
+      "values": {
+        "frame": 52
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "Chibi",
+    "rigPreset": "momo",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Momo",
+    "base": "Ella",
+    "outfit": "Ella",
+    "style": "Ella",
+    "tone": 12,
+    "hair": "Pink",
+    "iris": "Raya",
+    "eyeColor": "#b23954",
+    "lip": "#743a3e",
+    "brow": 110,
+    "wear": {
+      "InnerBottom": "InnerBottom-001",
+      "InnerTop": "InnerTop-005",
+      "Onepiece": "Onepiece-116",
+      "Shoes": "Shoes-113",
+      "Socks": "Socks-007"
+    },
+    "locks": {
+      "AllHair": "AllHair-227"
+    },
+    "values": {
+      "eyeSize": 20,
+      "tilt": -14,
+      "jaw": 7,
+      "hairVolume": 14
+    },
+    "tints": {},
+    "textures": {},
+    "facePaint": "stars",
+    "sculpt": {
+      "preset": "Slim",
+      "values": {}
+    }
+  },
+  {
+    "version": 1,
+    "build": "Chibi",
+    "rigPreset": "pip",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Pip",
+    "base": "Rimor",
+    "outfit": "Rimor",
+    "style": "Rimor",
+    "tone": 23,
+    "hair": "Light Orange",
+    "iris": "Samira",
+    "eyeColor": "#17867b",
+    "lip": "#743a3e",
+    "brow": 151,
+    "wear": {
+      "InnerBottom": "InnerBottom-Default",
+      "InnerTop": "InnerTop-003",
+      "Tops": "Tops-009",
+      "Bottoms": "Bottoms-120",
+      "Shoes": "Shoes-011"
+    },
+    "locks": {
+      "AllHair": "AllHair-221"
+    },
+    "values": {
+      "eyeSize": 12,
+      "tilt": 19,
+      "browAngle": 22,
+      "hairVolume": 16
+    },
+    "tints": {
+      "Tops-009.0": "#158b8d",
+      "Bottoms-120.0": "#263356",
+      "Shoes-011.0": "#da6832"
+    },
+    "textures": {},
+    "facePaint": "bandage",
+    "sculpt": {
+      "preset": "Athletic",
+      "values": {}
+    }
+  },
+  {
+    "version": 1,
+    "build": "PS2",
+    "rigPreset": "nox",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Nox",
+    "base": "Samira",
+    "outfit": "Samira",
+    "style": "Samira",
+    "tone": 23,
+    "hair": "Black",
+    "iris": "Yvette",
+    "eyeColor": "#9878c0",
+    "lip": "#a13d57",
+    "brow": 115,
+    "wear": {
+      "InnerBottom": "InnerBottom-001",
+      "InnerTop": "InnerTop-005",
+      "Tops": "Tops-028",
+      "Bottoms": "Bottoms-143",
+      "Shoes": "Shoes-012",
+      "AccessoryNeck": "AccessoryNeck-120",
+      "AccessoryArm": "AccessoryArm-111"
+    },
+    "locks": {
+      "AllHair": "AllHair-222"
+    },
+    "values": {
+      "eyeSize": -38,
+      "tilt": 29,
+      "browHeight": -12,
+      "hairVolume": 15,
+      "chin": 20,
+      "waist": -24,
+      "hips": 5
+    },
+    "tints": {
+      "AccessoryNeck-120.0": "#b5b5da",
+      "Bottoms-143.1": "#403957",
+      "Tops-028.0": "#231e30"
+    },
+    "textures": {},
+    "earrings": "large",
+    "sculpt": {
+      "preset": "Athletic",
+      "values": {
+        "waist": -24,
+        "hips": 5
+      }
+    }
+  },
+  {
+    "version": 1,
+    "build": "PS2",
+    "rigPreset": "roan",
+    "shading": {
+      "preset": "Anime"
+    },
+    "name": "Roan",
+    "base": "Tio",
+    "outfit": "Tio",
+    "style": "Tio",
+    "tone": 18,
+    "hair": "Cool Gray",
+    "iris": "Rimor",
+    "eyeColor": "#c47939",
+    "lip": "#743a3e",
+    "brow": 153,
+    "wear": {
+      "InnerBottom": "InnerBottom-Default",
+      "InnerTop": "InnerTop-003",
+      "Tops": "Tops-120",
+      "Bottoms": "Bottoms-118",
+      "Shoes": "Shoes-116"
+    },
+    "locks": {
+      "AllHair": "AllHair-254"
+    },
+    "values": {
+      "eyeSize": -34,
+      "jaw": 28,
+      "tilt": 19,
+      "browAngle": 30,
+      "browHeight": -9,
+      "hairVolume": 22
+    },
+    "tints": {
+      "Tops-120.0": "#963b31",
+      "Bottoms-118.0": "#27324c"
+    },
+    "textures": {},
+    "earrings": "stud",
+    "facePaint": "brow",
+    "sculpt": {
+      "preset": "Athletic",
+      "values": {}
+    }
+  }
+]

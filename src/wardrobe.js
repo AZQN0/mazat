@@ -44,10 +44,11 @@ export function rackEntries(catalog, slot, body, selected) {
     rows.sort((a, b) => rank(a) - rank(b));
   return rows;
 }
+const corset = "Tops-26c1db2e2c035ca5";
 const outfits = new Set([
+  corset,
   "Bottoms-a51cc1ab976aeefe",
   "Bottoms-3fd6e094d679c1f4",
-  "Tops-6742d2ec49e19676",
   "Tops-b371e09134f7b906",
   "Tops-376927783a253a9f",
   "Tops-209fe551dbc15c9f",
@@ -57,6 +58,46 @@ const outfits = new Set([
   "Tops-Initial_070",
   "Tops-Initial_080",
 ]);
+// Older projects can have the full leather set in Tops with a second
+// skirt and belt underneath. Both finishes contain the same lower mesh.
+export function normalizeOutfit(p) {
+  const wear = p.wear;
+  const leather =
+    wear?.Tops === corset || wear?.Tops === "Tops-a853f872f136a357";
+  const retired = [
+    "Bottoms-129",
+    "Bottoms-8390ec170bdb1a5f",
+    "Bottoms-6d81d3b239f42e39",
+    "Bottoms-17d140e5e23743cf",
+  ].includes(wear?.Bottoms);
+  const robe = ["Tops-6742d2ec49e19676", "Tops-80d0c92afccac01a"].find(
+    (id) => id === wear?.Tops || id === wear?.Onepiece,
+  );
+  if (!leather && !retired && !robe) return p;
+  const { Tops, Bottoms, AccessoryWaist, ...rest } = wear;
+  const removed = leather
+    ? [Bottoms, AccessoryWaist]
+    : [robe, retired && Bottoms].filter(Boolean);
+  const keep = (map) =>
+    Object.fromEntries(
+      Object.entries(map ?? {}).filter(
+        ([key]) => !removed.some((id) => id && key.startsWith(id + ".")),
+      ),
+    );
+  const next = leather ? { ...rest, Onepiece: Tops } : { ...wear };
+  if (retired && !leather) next.Bottoms = "Bottoms-104";
+  if (robe) {
+    delete next.Onepiece;
+    next.Tops = "Tops-001";
+    next.Bottoms ??= "Bottoms-118";
+  }
+  return {
+    ...p,
+    wear: next,
+    tints: keep(p.tints),
+    textures: keep(p.textures),
+  };
+}
 const pleated = "InnerTop-580d85ee055628fe";
 const hidden = new Set([
   pleated,
@@ -80,7 +121,9 @@ export function wardrobeCatalog(raw) {
       slot,
       hidden: hidden.has(cut),
       ...(slot !== r.slot ? { legacySlot: r.slot } : {}),
-      ...(cut === "Bottoms-8390ec170bdb1a5f" ? { mask: [] } : {}),
+      // The source mask cuts out the entire upper arm even though the
+      // leather shoulder pieces are sleeveless. Keep the body intact.
+      ...(cut === corset ? { mask: [], lined: true } : {}),
     };
   });
   const source = raw.find((r) => r.id === pleated);
@@ -158,11 +201,9 @@ const cutNames = {
   "Socks-010": "Knee socks",
   "Tops-111": "Long sleeve sweater vest",
   "Tops-152": "Moto jacket",
-  "Tops-6742d2ec49e19676": "Robe set",
   "Bottoms-a51cc1ab976aeefe": "Day dress",
   "Bottoms-3fd6e094d679c1f4": "Layered day dress",
   "Tops-376927783a253a9f": "Mage coat",
-  "Bottoms-8390ec170bdb1a5f": "Draped skirt",
   "Shoes-f09056196a22e5ed": "Travel boots",
   "Tops-153c3ae7055ec2e0": "Cropped jacket",
   "Tops-26c1db2e2c035ca5": "Leather corset set",
@@ -442,7 +483,6 @@ const finishesByCut = {
   AccessoryArm: { 1001: "Sand", 1002: "Lilac", 1003: "Denim" },
 };
 const palettes = {
-  "Tops-6742d2ec49e19676": ["Lagoon", "Honey", "Seafoam", "Amber"],
   "Bottoms-a51cc1ab976aeefe": ["Sky", "Navy", "Ice"],
   "Bottoms-3fd6e094d679c1f4": ["Wine", "Rose", "Ivory", "Cream"],
   "Tops-140": ["Peony"],

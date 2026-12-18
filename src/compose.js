@@ -1,3 +1,4 @@
+import { bald, normalizeHair } from "./hair.js";
 import { markings } from "./markings.js";
 import { fitShoes } from "./footwear.js";
 import { neckSeam } from "./chibi.js";
@@ -7,7 +8,7 @@ import { bodyKeys, usesSculpt } from "./physiques.js";
 import { matchingTemplate } from "./templates.js";
 import { mobileAvatar } from "./mobile.js";
 import { chibi } from "./chibi.js";
-import { materialKeys } from "./wardrobe.js";
+import { materialKeys, normalizeOutfit } from "./wardrobe.js";
 import { dyeRegions } from "./dyes.js";
 import { shadingFor, shadeMaterial } from "./shading.js";
 import { decode, encode, convertIndexedToRgb } from "fast-png";
@@ -18,7 +19,7 @@ import {
   materialRole,
 } from "./avatar.js";
 import { celFabric, solarFabric } from "./cel.js";
-import { assemble, shape, refineFace } from "./fit.js";
+import { assemble, shape, refineFace, stream } from "./fit.js";
 import { loadRig, preparedBase } from "./rig.js";
 import { fitWaist } from "./layers.js";
 import { pieces, dress } from "./pieces.js";
@@ -374,6 +375,7 @@ export function editableParts(doc) {
   };
 }
 export async function compose(p, lib, load, beforeSculpt) {
+  p = normalizeHair(normalizeOutfit(p));
   validate(p, lib);
   const shading =
     p.build === "PS2"
@@ -416,6 +418,11 @@ export async function compose(p, lib, load, beforeSculpt) {
     { doc, binary } = model;
   if (doc.images?.some((img) => img.uri && !img.uri.startsWith("data:")))
     throw Error("Use a self-contained VRM with embedded images.");
+  if (fitted.collar) {
+    const { position, vertices, height } = fitted.collar;
+    const pos = stream(model, position);
+    for (const i of vertices) pos[3 * i + 1] = height;
+  }
   fitShoes(
     model,
     fitted.garments?.find((r) => r.slot === "Shoes"),
@@ -479,15 +486,20 @@ export async function compose(p, lib, load, beforeSculpt) {
       if (!image && !custom)
         image = await fabricMap(rig + "-" + i + ".png", imageAt(model, i));
     }
-    if (role === "body" && fitted.separates) {
+    const suit = fitted.suitMaterial === i;
+    if (
+      suit ||
+      (role === "body" && fitted.separates && fitted.suitMaterial == null)
+    ) {
       const layers = fitted.garments
         .filter((row) => row.layers.length)
         .map((row) => row.id + ".layer");
       const harnessKey = {
+        "Onepiece-a5920488d270de9b": "Onepiece-a5920488d270de9b.1",
         "Bottoms-140": "Bottoms-140.0",
         "Bottoms-142": "Bottoms-142.4",
         "Bottoms-143": "Bottoms-143.1",
-      }[p.wear?.Bottoms];
+      }[p.wear?.Bottoms ?? p.wear?.Onepiece];
       const customHarness =
         !!harnessKey &&
         (!!p.textures[harnessKey] ||
@@ -497,6 +509,7 @@ export async function compose(p, lib, load, beforeSculpt) {
           ));
       const detail = p.build !== "Chibi" && !!p.nipples;
       const key = JSON.stringify([
+        suit,
         detail,
         p.toenails,
         customHarness,
@@ -520,10 +533,11 @@ export async function compose(p, lib, load, beforeSculpt) {
           customHarness,
           detail,
           p.toenails,
+          suit,
         );
         if (!overrides) skins.set(key, image);
       } else image = skins.get(key);
-    } else if (skin && role === "body" && !imported)
+    } else if (skin && role === "body" && !imported && !fitted.separates)
       image = dressSkin(
         imageAt(model, i),
         image,
@@ -549,7 +563,7 @@ export async function compose(p, lib, load, beforeSculpt) {
         );
     }
     shadeMaterial(m, shading);
-    if (color && /_HairBack_/.test(name)) {
+    if (color && p.locks?.AllHair !== bald && /_HairBack_/.test(name)) {
       image = fitted.cap;
       paint = color.color;
       mode = "scalp";
@@ -636,6 +650,13 @@ export async function compose(p, lib, load, beforeSculpt) {
   if (p.build === "Chibi") {
     chibi(model, p.values);
     weld?.();
+  }
+  // Chibi uses the cap as a head landmark. Drop it only after reshaping.
+  if (!imported && p.locks?.AllHair === bald) {
+    const body = doc.meshes[doc.nodes.find((n) => n.name === "Body").mesh];
+    body.primitives = body.primitives.filter(
+      (q) => !/_HairBack_/.test(doc.materials[q.material].name),
+    );
   }
   doc.extensions.VRMC_vrm.meta.name = p.name.trim();
   let portrait;

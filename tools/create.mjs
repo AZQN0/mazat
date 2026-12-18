@@ -6,8 +6,8 @@ import {
   sculptGroups,
   defaultPreset,
 } from "../src/physiques.js";
-import { hairStyle, hairColors } from "../src/hair.js";
-import { defaultTints, wardrobeCatalog, fabrics } from "../src/wardrobe.js";
+import { hairStyle, hairColors, normalizeHair } from "../src/hair.js";
+import { defaultTints, normalizeOutfit, wardrobeCatalog, fabrics } from "../src/wardrobe.js";
 import { presets, ranges, shadowColors } from "../src/shading.js";
 import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
@@ -82,7 +82,7 @@ export async function availableOptions() {
     rigs,
     fabrics,
     fittedParts:
-      "Use list_pieces with body, slot or query. wear maps slots to fitted IDs, locks maps hair IDs. Select a finish ID in wear, then use that finish's dyes[].key for Primary/Secondary/Tertiary hex tints or PNG textures. materials[].key edits a whole surface. Omit unwanted slots. Use outfit none for no clothes.",
+      "Use list_pieces with body, slot or query. wear maps slots to fitted IDs, locks maps hair IDs. Use locks.AllHair = Bald by itself to remove hair. Scalp color follows hair automatically. Select a finish ID in wear, then use that finish's dyes[].key for Primary/Secondary/Tertiary hex tints or PNG textures. materials[].key edits a whole surface. Omit unwanted slots. Use outfit none for no clothes.",
     shading: {
       presets,
       ranges,
@@ -101,7 +101,7 @@ export async function availableOptions() {
     irises,
     features,
     usage:
-      "To edit your own model, supply inputVrm with a VRM 1.0 file path instead of a starter. Set template to a template id and override individual fields. Set body to Female or Male for a plain starter. Templates and starters default to Sculpt (Anime). Set build to PS2 for faceted geometry and retro lighting. Set build to Chibi for compact proportions and mobile VRM export. All share the wardrobe. Use rig IDs for base and style (hair mesh). Choose clothing with wear and list_pieces. Use Onepiece for a dress or costume. Use a tone number from skinTones or fantasySkinTones, hair label, iris name, brow number, eyeColor and lip hex and values from -100 to 100. tints maps material keys to hex.",
+      "To edit your own model, supply inputVrm with a VRM 1.0 file path instead of a starter. Set template to a template id and override individual fields. Set body to Female or Male for a plain starter. Templates and starters default to Sculpt (Anime). Set build to PS2 for faceted geometry and retro lighting. Set build to Chibi for compact proportions and mobile VRM export. All share the wardrobe. Use rig IDs for base and style (hair mesh). Choose clothing with wear and list_pieces. Use Onepiece for a dress or costume. Use a tone number from skinTones or fantasySkinTones, hair label, iris name, brow number, eyeColor and lip hex and values from -100 to 100. tints maps material keys to hex. With ears, earColors accepts primary (fur), secondary (inner ear) and tertiary (tuft) as #RRGGBB.",
   };
 }
 export async function createCharacter(input, stem = "avatar") {
@@ -168,6 +168,7 @@ export async function createCharacter(input, stem = "avatar") {
       key !== "shading" &&
       key !== "sculpt" &&
       !Object.hasOwn(traits, key) &&
+      key !== "earColors" &&
       key !== "toenails" &&
       key !== "nipples" &&
       !(key === "source" && recipe.base === "import")
@@ -195,6 +196,7 @@ export async function createCharacter(input, stem = "avatar") {
   }
   if (useSculptStarter && options.style && !options.locks) recipe.locks = {};
   Object.assign(recipe, options);
+  Object.assign(recipe, normalizeHair(normalizeOutfit(recipe)));
   const cache = new Map();
   function load(file) {
     if (!cache.has(file))

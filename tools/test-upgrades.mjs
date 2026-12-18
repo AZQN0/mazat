@@ -1,0 +1,125 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import recorded from "./compatibility.json" with { type: "json" };
+import saved from "./projects-v1.json" with { type: "json" };
+import { readAvatar } from "../src/avatar.js";
+import { compose } from "../src/compose.js";
+import { wardrobeCatalog, normalizeOutfit } from "../src/wardrobe.js";
+import { bald, normalizeHair, hairStyle } from "../src/hair.js";
+import { clothes, styles } from "../src/pieces.js";
+import { presets, shadingFor, ranges } from "../src/shading.js";
+import { templates, fromTemplate } from "../src/templates.js";
+import { buildLocks } from "../src/strands.js";
+
+const load = (file) => new Uint8Array(readFileSync("public/library/" + file));
+const json = (file) => JSON.parse(new TextDecoder().decode(load(file)));
+const lib = json("index.json");
+const rows = wardrobeCatalog(json("pieces/index.json"));
+const pieces = new Map(rows.map(r => [r.id, r]));
+const record = " is new. Review it and run npm run compatibility:record.";
+
+test("app and lockfile versions agree", () => {
+  assert.equal(JSON.parse(readFileSync("package.json")).version,
+    JSON.parse(readFileSync("package-lock.json")).packages[""].version,
+    "Bump the app with npm version so the lockfile agrees");
+});
+
+test("every released item still resolves in its saved slot or has a migration", () => {
+  assert.equal(rows.length, pieces.size, "Duplicate piece ID");
+  assert.ok(!pieces.has(bald));
+  for (const r of rows) {
+    const slots = r.parts ? clothes : styles;
+    assert.ok(Object.hasOwn(slots, r.slot), r.id);
+    const known = r.parts ? recorded.wear : recorded.locks;
+    assert.ok(known[r.slot]?.includes(r.id), r.id + record);
+    if (r.family) assert.ok(pieces.has(r.family), r.id + " needs its base cut");
+    if (r.shape) assert.notEqual(hairStyle(r).order, Infinity, r.id + " needs a style label");
+  }
+  for (const key of ["wear", "locks"]) {
+    for (const [slot, ids] of Object.entries(recorded[key])) {
+      for (const id of ids) {
+        const old = { [key]: { [slot]: id } };
+        const next = normalizeHair(normalizeOutfit(old));
+        assert.deepEqual(normalizeHair(normalizeOutfit(next)), next, id);
+        assert.ok(Object.keys(next[key]).length, id + " lost its replacement");
+        for (const [target, item] of Object.entries(next[key])) {
+          if (item === bald && key === "locks" && target === "AllHair") continue;
+          const row = pieces.get(item);
+          assert.ok(row && (row.slot === target || row.legacySlot === target) &&
+            (key === "wear") === Boolean(row.parts), id + " no longer loads in " + slot);
+        }
+      }
+    }
+  }
+});
+
+test("all hair and both body fits have valid buffers, triangles and skin weights", () => {
+  for (const row of rows) {
+    const meshes = row.shape ? [row.shape] :
+      row.parts?.flatMap(part => [part.Astrid, part.Rimor]) ?? [];
+    for (const { file, n, count } of meshes) {
+      const bytes = load("pieces/" + file);
+      const offset = n * (row.shape ? 32 : 56);
+      assert.ok(n > 0 && count > 0 && count % 3 === 0, file);
+      assert.equal(bytes.length, offset + 2 * count, file);
+      const triangles = new Uint16Array(bytes.buffer, offset, count);
+      assert.ok(triangles.every(i => i < n), file);
+      const attributes = new Float32Array(bytes.buffer, 0, n * 8);
+      assert.ok(attributes.every(Number.isFinite), file);
+      if (row.shape) {
+        assert.equal(n % 5, 0, file);
+        for (const mode of ["Sculpt", "Chibi", "PS2"]) {
+          const mesh = buildLocks(attributes.subarray(0, n * 3), attributes.subarray(n * 6),
+            mode === "Chibi", mode === "PS2");
+          assert.ok(mesh.pos.length && mesh.pos.every(Number.isFinite) &&
+            mesh.normal.every(Number.isFinite) && mesh.uv.every(Number.isFinite) &&
+            mesh.index.length && mesh.index.every(i => i * 3 < mesh.pos.length), file + " " + mode);
+        }
+      } else {
+        const w = new Float32Array(bytes.buffer, n * 40, n * 4);
+        for (let i = 0; i < w.length; i += 4) {
+          const sum = w[i] + w[i + 1] + w[i + 2] + w[i + 3];
+          assert.ok(Math.abs(sum - 1) < 0.001, file + " invalid skin weights");
+        }
+      }
+    }
+  }
+});
+
+async function roundTrip(project) {
+  const recipe = JSON.parse(JSON.stringify(project));
+  const { doc } = readAvatar(await compose(recipe, lib, async file => load(file)));
+  const vrm = doc.extensions.VRMC_vrm;
+  assert.ok(vrm.humanoid.humanBones.head, project.name);
+  assert.equal(vrm.meta.name, project.name);
+  assert.ok(doc.meshes.every(m => m.primitives.length), project.name);
+  assert.ok(doc.materials.some(m => m.extensions?.VRMC_materials_mtoon), project.name);
+  if (["Chibi", "PS2"].includes(project.build))
+    assert.equal(doc.asset.extras.mazatBuild, project.build);
+  return doc;
+}
+
+test("v1 projects from the original release and current templates export rigged VRMs", async () => {
+  const seen = new Set();
+  for (const p of [...saved, ...templates.map(t => fromTemplate(t.id))]) {
+    const key = JSON.stringify(p);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    await roundTrip(p);
+  }
+});
+
+test("old shading IDs load and every Anime preset exports with a custom override", async () => {
+  for (const preset of recorded.shaders)
+    assert.ok(Object.hasOwn(presets, shadingFor({ shading: { preset } }).preset));
+  for (const [preset, defaults] of Object.entries(presets)) {
+    assert.ok(recorded.shaders.includes(preset), preset + record);
+    for (const key of Object.keys(ranges)) assert.ok(Number.isFinite(defaults[key]), preset + " " + key);
+    shadingFor({ shading: { ...defaults, preset } });
+    const p = { ...fromTemplate("mika"), shading: { preset, outline: 83 } };
+    assert.equal(shadingFor(p).outline, 83);
+    const doc = await roundTrip(p);
+    if (["Hoyo", "Manga"].includes(preset)) assert.equal(doc.asset.extras.mazatStyle, preset);
+  }
+});

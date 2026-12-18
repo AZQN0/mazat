@@ -18,8 +18,8 @@ module.exports = async function testLibrary(page) {
   };
 
   await page.waitForSelector("#gallery .card");
-  assert.equal(await page.locator("#gallery .card").count(), 12);
-  assert.equal(templates.length, 12);
+  assert.equal(await page.locator("#gallery .card").count(), templates.length);
+  assert.equal(await page.innerText("#app-version"), "v " + require("../package.json").version);
   await page.locator("#gallery img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
   await page.screenshot({path:"exports/character-home.png",fullPage:true,animations:"disabled"});
 

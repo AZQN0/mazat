@@ -1,4 +1,4 @@
-import { hairStyle } from "../src/hair.js";
+import { bald, hairChoice, hairStyle } from "../src/hair.js";
 import {
   wardrobeCatalog,
   defaultTints,
@@ -55,7 +55,7 @@ async function save(name, data) {
 }
 server.tool(
   "list_items",
-  "Search labeled native Studio items by name or category",
+  "Search native Studio items. File and thumbnail paths are relative to public/library.",
   { query: z.string().default("") },
   async ({ query }) => {
     const { items } = JSON.parse(
@@ -68,7 +68,7 @@ server.tool(
             .toLowerCase()
             .includes(query.toLowerCase()),
         )
-        .map(({ id, label, category }) => ({ id, label, category })),
+        .map(({ id, label, category, file, thumbnail }) => ({ id, label, category, file, thumbnail })),
     );
   },
 );
@@ -115,6 +115,7 @@ server.tool(
         ),
       ),
     );
+    entries.push({ id: bald, slot: "AllHair", label: bald });
     const matches = entries.filter(
       (x) =>
         !x.hidden &&
@@ -134,7 +135,7 @@ server.tool(
     matches.sort((a, b) => hairStyle(a).order - hairStyle(b).order);
     const seen = new Set();
     const found = matches.filter((x) => {
-      const id = x.parts ? (x.family ?? x.id) : hairStyle(x).ids[0];
+      const id = x.parts ? (x.family ?? x.id) : hairChoice(x).ids[0];
       if (seen.has(id)) return false;
       seen.add(id);
       return true;
@@ -164,7 +165,7 @@ server.tool(
               aliases: hairStyle(x).ids.filter((id) => id !== x.id),
             }),
         field: x.parts ? "wear" : "locks",
-        preview: path.join(root, "public/library/pieces", x.id + ".webp"),
+        preview: x.id === bald ? null : path.join(root, "public/library/pieces", x.id + ".webp"),
       })),
     });
   },

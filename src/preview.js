@@ -75,21 +75,13 @@ export function preview(canvas) {
   const motion = playback();
   let height = 1.65,
     chibi = false,
-    ps2 = false,
     frame = "full",
     revision = 0;
   const clock = new T.Clock();
   function resize() {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
-    renderer.setPixelRatio(ps2 ? 1 : Math.min(devicePixelRatio, 2));
-    canvas.style.imageRendering = ps2 ? "pixelated" : "";
-    renderer.setSize(
-      ps2
-        ? Math.round((252 * canvas.clientWidth) / canvas.clientHeight)
-        : canvas.clientWidth,
-      ps2 ? 252 : canvas.clientHeight,
-      false,
-    );
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
   }
@@ -205,7 +197,6 @@ export function preview(canvas) {
       model = gltf.userData.vrm;
       if (source) reshape = liveSculpt(gltf, editable, source);
       chibi = gltf.parser.json.asset.extras?.mazatBuild === "Chibi";
-      ps2 = gltf.parser.json.asset.extras?.mazatBuild === "PS2";
       applyMazatStyle(model, gltf.parser.json);
       model.userData?.setPS2Light?.(settings);
       resize();
@@ -232,7 +223,7 @@ export function preview(canvas) {
       cam.lookAt(0, focus, 0);
       const ratio = renderer.getPixelRatio();
       renderer.setPixelRatio(1);
-      const size = ps2 ? 252 : 360;
+      const size = 360;
       renderer.setSize(square ? size : Math.round(size * 0.9), size, false);
       renderer.render(scene, cam);
       const url = canvas.toDataURL(square ? "image/png" : "image/webp", 0.9);

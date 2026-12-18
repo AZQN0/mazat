@@ -1,3 +1,4 @@
+import manifest from "../package.json" with { type: "json" };
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { desktopURL, siteURL as base } from "./release.js";
 import { guides } from "./guides.js";
@@ -37,7 +38,7 @@ function page(html, path, title, description, guide = false) {
     image:photo, inLanguage:"en", publisher:org,
     ...(guide ? {headline:title,author:org} : {
       name:"Mazat", applicationCategory:"DesignApplication",
-      operatingSystem:"Web, Windows, macOS", softwareVersion:"1.0.0",
+      operatingSystem:"Web, Windows, macOS", softwareVersion:manifest.version,
       offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},
       downloadUrl:desktopURL,sameAs:"https://github.com/maravillalabs/mazat"
     })

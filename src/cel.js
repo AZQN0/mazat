@@ -1,6 +1,6 @@
 import { decode, encode } from "fast-png";
 
-// Solar racing uses neutral shade multipliers and a narrow, warm ink line.
+// Solar racing uses neutral shade multipliers and a narrow ink line.
 export function solarFabric(material) {
   const toon = material.extensions.VRMC_materials_mtoon;
   const shade = /Bottoms/i.test(material.name) ? 0.42128396 : 0.664425731;
@@ -11,7 +11,13 @@ export function solarFabric(material) {
     giEqualizationFactor: 0.9,
     outlineWidthMode: "worldCoordinates",
     outlineWidthFactor: 0.0008,
-    outlineColorFactor: [0.0612460561, 0.008568122, 0.014443838],
+    // Exposed reverse faces at folded sleeves use this ink directly.
+    // Keep the warm trim on lower garments and shoes.
+    outlineColorFactor: ["Tops", "Outerwear", "InnerTop", "Onepiece"].includes(
+      material.extras?.mazatFabric?.slot,
+    )
+      ? [0.012, 0.011, 0.015]
+      : [0.0612460561, 0.008568122, 0.014443838],
     outlineLightingMixFactor: 0,
   });
   toon.shadeMultiplyTexture.index =

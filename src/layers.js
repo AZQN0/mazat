@@ -6,7 +6,10 @@ import { stream, syncBounds } from "./fit.js";
 const columns = 96,
   rows = 106,
   start = 0.52,
-  step = 0.006;
+  step = 0.006,
+  // The origin is almost on the back seam of fitted blouses. Centre the
+  // rays inside the waist so that seam is sampled like the rest of the hem.
+  centerZ = 0.034;
 const angle = (x, z) => (Math.atan2(x, z) * columns) / (2 * Math.PI);
 const wrap = (x) => (x + columns) % columns;
 const clamp = (x, max) => Math.max(0, Math.min(x, max));
@@ -32,7 +35,7 @@ function project(depth, { pos, uv, index, map }, scale) {
   const corners = [];
   for (let i = 0; i < pos.length / 3; i++) {
     const x = pos[i * 3] / scale,
-      z = pos[i * 3 + 2] / scale;
+      z = pos[i * 3 + 2] / scale - centerZ;
     corners.push({
       x: angle(x, z),
       y: ring(pos[i * 3 + 1] / scale),
@@ -99,8 +102,8 @@ function spread(field, across, width) {
 function matchDrape(model, layers, top, bottom, scale) {
   const band = Math.round(ring(0.765)) * columns;
   const skirt =
-    bottom[band] > 0.1 &&
-    bottom[band + columns / 2] > 0.09 &&
+    bottom[band] > 0.1 - centerZ &&
+    bottom[band + columns / 2] > 0.09 + centerZ &&
     bottom[band + columns / 4] > 0.155 &&
     bottom[band + (3 * columns) / 4] > 0.155;
   if (!skirt) return;
@@ -204,7 +207,10 @@ function fitLayer(model, maps, rig, parts, beltPass) {
   let peak = 0;
   for (let i = 0; i < field.length; i++) {
     if (!top[i] || !bottom[i]) continue;
-    field[i] = clamp(bottom[i] + (beltPass ? 0.018 : 0.008) - top[i], 0.046);
+    field[i] = clamp(
+      bottom[i] + (beltPass ? 0.018 : 0.011) - top[i],
+      beltPass ? 0.046 : 0.085,
+    );
     peak = Math.max(peak, field[i]);
   }
   // Wide shorts also fill the waist ring. They have two independently
@@ -225,7 +231,7 @@ function fitLayer(model, maps, rig, parts, beltPass) {
     if (!outer) continue;
     for (let i = 0; i < pos.length; i += 3) {
       const x = pos[i],
-        z = pos[i + 2],
+        z = pos[i + 2] - centerZ * scale,
         r = Math.hypot(x, z);
       const y = ring(pos[i + 1] / scale),
         a = angle(x, z);
@@ -240,7 +246,7 @@ function fitLayer(model, maps, rig, parts, beltPass) {
       const amount = (at(row) * (1 - v) + at(row + 1) * v) * scale;
       const factor = 1 + (amount * 1.16) / r;
       pos[i] *= factor;
-      pos[i + 2] *= factor;
+      pos[i + 2] += z * (factor - 1);
     }
     syncBounds(accessor, pos);
   }

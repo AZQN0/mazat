@@ -1,3 +1,8 @@
+export const earDefaults = {
+  primary: "#9f5530",
+  secondary: "#f0a774",
+  tertiary: "#ffe7b6",
+};
 export const traits = {
   ears: {
     deer: "Deer",
@@ -41,6 +46,19 @@ export function validateTraits(p) {
       (typeof p[k] !== "string" || !Object.hasOwn(choices, p[k]))
     )
       throw Error("Unknown " + k);
+  if (
+    p.earColors !== undefined &&
+    (!p.earColors ||
+      typeof p.earColors !== "object" ||
+      Array.isArray(p.earColors) ||
+      Object.entries(p.earColors).some(
+        ([k, v]) =>
+          !Object.hasOwn(earDefaults, k) ||
+          typeof v !== "string" ||
+          !/^#[\da-f]{6}$/i.test(v),
+      ))
+  )
+    throw Error("Invalid ear colors");
   if (
     p.toenails !== undefined &&
     p.toenails !== "none" &&

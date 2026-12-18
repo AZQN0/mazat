@@ -717,7 +717,6 @@ h3 small {
   #home-actions .split .icon {
     width: 32px;
   }
-  #home-actions #open-library,
   #home-actions #integrate {
     width: 34px;
   }
@@ -862,16 +861,6 @@ h3 small {
   line-height: 1.14;
   font-weight: 550;
   z-index: 1;
-}
-.hair-copies {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  background: #191921c9;
-  color: #fff;
-  border-radius: 5px;
-  padding: 2px 4px;
-  font-size: 10px;
 }
 .hair-rack .option:has(span) {
   align-self: center;

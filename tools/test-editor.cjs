@@ -90,7 +90,8 @@ module.exports = async function testEditor(page, root) {
   await ready();
   assert.equal(await color.inputValue(), "#159591");
   await tab("Shading");
-  for (const preset of ["Flat","Anime","Manga","Hoyo"]) {
+  const { presets } = await import("../src/shading.js");
+  for (const preset of [...Object.keys(presets).filter(key => key !== "Hoyo"), "Hoyo"]) {
     await page.click('[data-preset="' + preset + '"]');
     await ready();
     assert.equal(await page.locator(".shade-card[aria-pressed=true]").getAttribute("data-preset"), preset);

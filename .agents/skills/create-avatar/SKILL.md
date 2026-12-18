@@ -13,6 +13,8 @@ Run `node tools/create.mjs --list` or call `avatar_options`. When `importOnly` i
 
 ## Choose local parts
 
+Use MCP `list_pieces` for fitted assets, `list_items` for native Studio items and `search_stock` for factory resources. Without MCP, read `public/library/pieces/index.json`, `public/library/index.json` and `public/library/stock/index.json` respectively. Fitted hairstyle names are in `src/hairstyles.json`. Use the first ID in each group of identical copies. For a bald character set `"locks": {"AllHair":"Bald"}` and omit all other hair slots. Hair color still applies to facial hair. All other styles get a matching scalp automatically.
+
 Use `avatar_options` on the local MCP server or run `node tools/create.mjs --list` from the project root. For a fresh copy, install dependencies once with `npm ci` using Node 22.12+ if missing. On Windows use `npm.cmd` in PowerShell if needed. The repository and desktop ZIP both supply `public/library`. Look at the actual `public/library/pieces/<id>.webp` hair and clothing images. For a revision, start with a copy of the user's .avatar.json file. Preserve untouched settings.
 
 For a template, use the `templates` list. Inspect `public/library/templates/<id>-full.webp` and supply the selected `template` id with any overrides. For example, `{"template":"akane","name":"Aya","hair":"White"}` preserves the template's styling while changing the name and hair color. Template shape values merge by key. Supply a complete wear or locks selection to replace that group. The separate `rigs` list describes source geometry for custom recipes.
@@ -23,6 +25,7 @@ Anime uses `build: "Sculpt"`. New Anime and `build: "PS2"` starters default to A
 - Use `shading` for rendering preferences. New starters default to `{"preset":"Anime"}`. Choose `Flat` for minimal shading, `Hoyo` for three tones and hair glints or `Manga` for monochrome ink. Use `avatar_options` for control ranges. Preserve existing overrides during revisions. Light azimuth, elevation and intensity are editor settings saved in the project. Textures and MToon material controls travel with the VRM.
 - Pick a listed `iris`, optional `eyeColor` as #RRGGBB and numeric `brow`. Check `public/library/features` for swatches.
 - Set only relevant `values` using the exact feature keys. Start with subtle changes in the range −30 to 30. Limits are −100 and 100.
+- Animal ears support optional `earColors` overrides. For example, `{"ears":"dog","earColors":{"primary":"#563323","secondary":"#d68983","tertiary":"#ffe6c3"}}` colors the fur, inner ear and tuft. Omit any channel to keep its original color.
 - Use a fitted garment’s material keys or an imported VRM’s material indices for `tints` (#RRGGBB) or `textures` (base64-encoded UV-matched PNG data without the data URL prefix). Clear those maps when changing outfits. Follow the sibling edit-avatar-item skill for custom surface work.
 
 ### Sculpt

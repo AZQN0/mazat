@@ -1,4 +1,6 @@
-import { wardrobeCatalog } from "./wardrobe.js";
+import { version as appVersion } from "../package.json" with { type: "json" };
+import { normalizeHair } from "./hair.js";
+import { normalizeOutfit, wardrobeCatalog } from "./wardrobe.js";
 import {
   t,
   bindLabels,
@@ -95,6 +97,7 @@ const icons = {
 const webSamples = document.documentElement.dataset.samples;
 const decorate = () => createIcons({ icons });
 const $ = (id) => document.getElementById(id);
+$("app-version").textContent = "v " + appVersion;
 const bind = (id, fn) => ($(id).onclick = fn);
 initMotion();
 const modal = $("modal"),
@@ -236,8 +239,6 @@ function templates(root, full = false) {
       () => openProject(fromTemplate(m.id)),
     );
     const body = t(findModel(m.recipe.base).body);
-    if (m.recipe.build === "PS2")
-      item.querySelector("img").style.imageRendering = "pixelated";
     item.title = [m.name, body, buildLabel(m.recipe.build ?? "Sculpt")].join(
       " · ",
     );
@@ -296,7 +297,7 @@ function styles() {
     });
 }
 bind("create", styles);
-let brief = "";
+let brief = "", openLibrary;
 async function instructions() {
   let root = "the Mazat project directory";
   try {
@@ -334,16 +335,20 @@ async function instructions() {
       "/public/library/index.json and the available templates. Use the local MCP server at " +
       root +
       "/tools/mcp.js or run node tools/create.mjs from the project directory.",
+    "Search fitted parts with list_pieces. Use list_items or search_stock for source files only. Without MCP, read public/library/pieces/index.json and src/hairstyles.json. Use locks.AllHair = Bald for no hair.",
     "Use build Sculpt for Anime, PS2 for low-poly retro characters, or Chibi for compact proportions. Anime and PS2 default to Athletic. Match the visible shape, face, hair, outfit and palette using the closest available parts. Keep MToon and choose paired SkinColor textures. Export a new .avatar.json project and .vrm under exports. Verify both, give me the paths, and describe any approximations.",
   ].join("\n");
 }
 function agentDialog() {
   dialog(
     "Build with an agent",
-    '<p>Paste into your agent chat with a description or reference photo.</p><textarea id="brief" readonly aria-label="Agent instructions"></textarea><button id="copy-brief" class="primary"><i data-lucide="copy"></i>Copy instructions</button>',
+    '<p>Paste into your agent chat with a description or reference photo.</p><textarea id="brief" readonly aria-label="Agent instructions"></textarea><div class="agent-actions"><button id="copy-brief" class="primary"><i data-lucide="copy"></i>Copy instructions</button>' +
+      (openLibrary ? '<button class="quiet" id="open-library"><i data-lucide="library"></i>Asset library</button>' : '') +
+      '</div>',
   );
   $("brief").value = brief;
   bind("copy-brief", copyBrief);
+  if (openLibrary) bind("open-library", openLibrary);
 }
 async function copyBrief() {
   try {
@@ -621,6 +626,7 @@ function openProject(p, id = crypto.randomUUID()) {
       throw Error(
         "This project needs its original asset library. Open the exported VRM instead.",
       );
+    p = normalizeHair(normalizeOutfit(p));
     validate(p, lib);
     viewer ??= preview(document.querySelector("canvas"));
     $("notice").hidden = true;
@@ -946,7 +952,7 @@ function offerSamples(names) {
 }
 function importOnly() {
   lib = { skins: [], hair: [], importOnly: true };
-  for (const id of ["create", "templates", "open-library"]) $(id).hidden = true;
+  for (const id of ["create", "templates"]) $(id).hidden = true;
   $("open").className = "primary";
   $("open").lastChild.textContent = t("Open VRM or project");
   if (webSamples) offerSamples(webSamples);
@@ -958,8 +964,7 @@ loadCatalog()
     const catalog = parseJSON(b);
     catalog.pieces = wardrobeCatalog(parseJSON(await bytes("pieces/index.json")));
     lib = catalog;
-    if (lib.items?.length) libraryBrowser(lib, bytes);
-    else $("open-library").hidden = true;
+    if (lib.items?.length) openLibrary = libraryBrowser(lib, bytes);
     templates($("gallery"));
     if (webSamples) offerSamples(webSamples);
     showRecent();

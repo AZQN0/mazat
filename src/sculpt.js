@@ -26,13 +26,21 @@ export function fitDrape(model, sculpted) {
   const pivot = new Vector3().setFromMatrixPosition(
     new Matrix4().fromArray(bind, 16 * left).invert(),
   );
-  for (const p of doc.meshes[body.mesh].primitives) {
+  const parts = doc.meshes[body.mesh].primitives;
+  const panel = parts
+    .map((p) => doc.materials[p.material].extras?.mazatFabric)
+    .find((info) => info?.skirt);
+  for (const p of parts) {
     const info = doc.materials[p.material].extras?.mazatFabric;
     const slot = info?.slot;
     const cuffs = slot === "Bottoms" && info.cuffs;
-    const flared = slot === "Bottoms" && info.flared;
-    const longPleats = info?.longPleats;
-    const skirt = slot === "Bottoms" && info.skirt;
+    // A long shirt overlapping a skirt must follow the same thigh blend.
+    // Otherwise its centre pulls inward as the legs cross in the idle pose.
+    const drape = slot === "Tops" ? panel : info;
+    const skirt = !!drape?.skirt;
+    const flared = skirt && drape.flared;
+    const longPleats = drape?.longPleats;
+    const bellPanel = drape?.bell;
     if (
       !skirt &&
       !cuffs &&
@@ -50,37 +58,43 @@ export function fitDrape(model, sculpted) {
       if (
         y < (cuffs || longPleats ? 0.45 : 0.57) ||
         y > 1.108 ||
-        (!cuffs && z <= 0) ||
-        Math.abs(x) > 2.8
+        (!bellPanel && !cuffs && z <= 0) ||
+        (!bellPanel && Math.abs(x) > 2.8)
       )
         continue;
       const j = 4 * i;
       if (!target.includes(joints[j])) continue;
       // Cuffs follow their own thigh around the entire leg opening.
-      const front = cuffs
-        ? smooth(y, 0.45, 0.555)
-        : smooth(z, 0.04, 0.88) *
-          smooth(Math.abs(x), 2.8, 1.65) *
-          (longPleats ? smooth(y, 0.45, 0.62) : smooth(y, 0.57, 0.75));
+      const front = bellPanel
+        ? 1
+        : cuffs
+          ? smooth(y, 0.45, 0.555)
+          : smooth(z, 0.04, 0.88) *
+            smooth(Math.abs(x), 2.8, 1.65) *
+            (longPleats ? smooth(y, 0.45, 0.62) : smooth(y, 0.57, 0.75));
 
-      const lower = flared ? 0 : smooth(y, 0.92, 0.77);
+      // Bell skirts span both legs with wide panels. Let the lace and
+      // lining swing together instead of pulling them onto separate thighs.
+      const lower = flared || bellPanel ? 0 : smooth(y, 0.92, 0.77);
       const flex = cuffs
         ? smooth(y, 1.04, 0.89)
         : skirt
-          ? (0.52 + 0.48 * lower) * smooth(y, 1.08, 0.79)
+          ? (bellPanel ? 0.21 : 0.52 + 0.48 * lower) * smooth(y, 1.08, 0.79)
           : smooth(y, 1.112, 0.899);
       const side =
         0.5 +
         0.5 *
           Math.tanh(
             x *
-              (cuffs
-                ? 6 + 30 * smooth(y, 0.875, 0.78)
-                : longPleats
-                  ? 1.14
-                  : skirt
-                    ? 0.72 + 1.05 * lower
-                    : 1.77),
+              (bellPanel
+                ? 0.27
+                : cuffs
+                  ? 6 + 30 * smooth(y, 0.875, 0.78)
+                  : longPleats
+                    ? 1.14
+                    : skirt
+                      ? 0.72 + 1.05 * lower
+                      : 1.77),
           );
       const mix = [1 - flex, flex * side, flex * (1 - side)];
       // A regular distribution across adjacent columns avoids a sharp
@@ -391,7 +405,9 @@ function field(rig, male, values) {
         0.027 * neck * bell(a - 0.078, 0.054) * bell(t - 0.956, 0.036) * trunk;
     }
     if (t > 0.695 && a > 0.04) {
-      const high = smooth(t, 0.747, 0.941);
+      // The back of the skull is part of the body mesh. End the shoulder
+      // translation at the neck so the skin cannot overtake the hair cap.
+      const high = smooth(t, 0.747, 0.941) * smooth(t, 1.042, 0.985);
       const clavicle = smooth(a, 0.04, arm.x + 0.018);
       X += shoulder * clavicle * high;
       if (male)

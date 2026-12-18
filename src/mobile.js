@@ -72,7 +72,9 @@ async function reduce(model, retro) {
                     ? 0.0015
                     : 0.0016
               : hair
-                ? 0.004
+                // A 4 mm collapse can flip the inner cards through the cap,
+                // exposing black outline wedges on tied-up Chibi styles.
+                ? 0.001
                 : cloth
                   ? 0.0018
                   : 0.0024,

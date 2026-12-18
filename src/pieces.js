@@ -1,3 +1,4 @@
+import { bald, defaultScalp } from "./hair.js";
 import { accessories } from "./ornaments.js";
 import { enabled } from "./traits.js";
 import { polish } from "./footwear.js";
@@ -45,8 +46,10 @@ export function selectPiece(p, slot, id, catalog = []) {
   const previous = { ...set };
   if (slot === "AllHair") {
     p.locks = { AllHair: id };
+    if (id !== bald && set.Base) p.locks.Base = set.Base;
     return;
   }
+  if (hair && id && set.AllHair === bald) delete set.AllHair;
   if (hair && ["Front", "Back"].includes(slot)) {
     delete set.AllHair;
     if (slot === "Front") set.Back ??= "Back-101";
@@ -107,13 +110,16 @@ export function selectPiece(p, slot, id, catalog = []) {
   }
 }
 export async function pieces(model, p, rig, load, fabricMap, color) {
+  const shaved = p.locks?.AllHair === bald;
+  if (shaved && Object.keys(p.locks).length !== 1)
+    throw Error("Bald cannot be combined with other hair pieces.");
   const names = [
     ...Object.entries(p.wear || {}),
-    ...Object.entries(p.locks || {}),
+    ...(shaved ? [] : Object.entries(p.locks || {})),
   ];
   const separates = p.outfit === "none" || Object.keys(p.wear || {}).length > 0;
   const adorn = [p.ears, p.facialHair, p.earrings].some(enabled);
-  if (!names.length && !separates && !adorn) return {};
+  if (!names.length && !separates && !adorn && !shaved && (p.base === "import" || !color)) return {};
   if (p.base === "import")
     throw Error("Studio parts require a fitted starter.");
   const get = (name) => load("pieces/" + name);
@@ -225,6 +231,35 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
       );
       j = u(n * 32, 4 * n);
       w = f(40 * n, 4 * n);
+      if (row.id === "Outerwear-Initial_010") {
+        j = j.slice();
+        w = w.slice();
+        const names = doc.skins[node("Body").skin].joints.map(
+          (k) => doc.nodes[k].name,
+        );
+        // This sheet is authored inside-out. Match winding and normals
+        // before applying the new outward normals for the MToon outline.
+        index = index.slice();
+        for (let k = 0; k < index.length; k += 3)
+          [index[k + 1], index[k + 2]] = [index[k + 2], index[k + 1]];
+        normal = normal.map((v) => -v);
+        drapePoncho(pos, normal, uv, w, j, names, unit);
+      }
+      if (
+        (row.slot === "Tops" && (n === 739 || n === 5035)) ||
+        row.id === "Onepiece-a5920488d270de9b" ||
+        row.id === "InnerTop-Initial_010"
+      ) {
+        // The stock sleeve seam folds through the chest as the arm drops.
+        // Relax the sleeve seam and transfer some of the arm rotation
+        // back into the torso. Work on copies, including at UV seams.
+        const names = doc.skins[node("Body").skin].joints.map(
+          (k) => doc.nodes[k].name,
+        );
+        pos = pos.slice();
+        w = w.slice();
+        easeSleeve(pos, w, j, names, unit, n === 5035);
+      }
     }
     mesh.primitives.push({
       ...(hair && p.build === "PS2" ? { extras: { mazatLock: true } } : {}),
@@ -257,6 +292,7 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
       tank.shell = true;
   }
   const waist = [];
+  let suitMaterial, collar;
   if (separates) {
     const body = doc.meshes[node("Body").mesh];
     body.primitives = body.primitives.filter(
@@ -271,6 +307,7 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
         // Treat the utility skirt's calf boots and thigh straps separately.
         if (skirtPanel(row) && (row.id !== "Bottoms-141" || index === 0)) {
           fabricInfo.skirt = true;
+          if (part[rig].n === 1003) fabricInfo.bell = true;
           if (row.id === "Bottoms-008") fabricInfo.longPleats = true;
           if (/pleated/i.test(cutName(row)) || part[rig].n === 723)
             fabricInfo.flared = true;
@@ -290,6 +327,50 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
           m.pbrMetallicRoughness.baseColorTexture.index;
         const i = doc.materials.push(m) - 1;
         maps.set(i, await fabricMap(part.map));
+        if (
+          fabricInfo.key === "InnerTop-Initial_010.0" &&
+          !p.textures[fabricInfo.key] &&
+          !p.textures[i]
+        ) {
+          // The opaque seamless suit uses the body atlas. Partition the
+          // existing surface at the neck so it has no shell thickness or
+          // independent sleeve weights, but retains its own fabric material.
+          // A custom print can have cutouts, so keep its skin and shell.
+          const skin = body.primitives.find((q) =>
+            /_Body_\d+_SKIN/.test(doc.materials[q.material].name),
+          );
+          const tri = stream(model, skin.indices);
+          const pos = stream(model, skin.attributes.POSITION);
+          const neck = (rig === "Rimor" ? 1.17 : 1) * 1.3;
+          const bare = [],
+            covered = [];
+          for (let k = 0; k < tri.length; k += 3) {
+            const face = tri.subarray(k, k + 3);
+            const group = face.every((j) => pos[3 * j + 1] > neck)
+              ? bare
+              : covered;
+            group.push(...face);
+          }
+          const type = doc.accessors[skin.indices].componentType;
+          const indices = (ids) =>
+            accessor(new tri.constructor(ids), "SCALAR", type);
+          // Level the shared ring on the packed copy. Leave the cached rig
+          // intact for the next change of clothes.
+          const rim = new Set(bare);
+          collar = {
+            position: skin.attributes.POSITION,
+            vertices: [...new Set(covered.filter((j) => rim.has(j)))],
+            height: neck + 0.006,
+          };
+          skin.indices = indices(bare);
+          body.primitives.push({
+            ...skin,
+            indices: indices(covered),
+            material: i,
+          });
+          suitMaterial = i;
+          continue;
+        }
         await append(body, i, part[rig], false, row);
         if (["Tops", "Bottoms", "AccessoryWaist"].includes(row.slot))
           waist.push({
@@ -322,7 +403,7 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
         m.pbrMetallicRoughness.baseColorTexture.index;
       const material = doc.materials.push(m) - 1;
       maps.set(material, tank.ribbed);
-      const uv = stream(model, skin.attributes.TEXCOORD_0),
+      const source = stream(model, skin.attributes.POSITION),
         tri = stream(model, skin.indices),
         ids = [],
         vertices = new Map();
@@ -331,10 +412,9 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
         if (
           !t.some(
             (j) =>
-              uv[2 * j] > 0.226 &&
-              uv[2 * j] < 0.774 &&
-              uv[2 * j + 1] > 0.07 &&
-              uv[2 * j + 1] < 0.535,
+              Math.abs(source[3 * j]) < 0.21 &&
+              source[3 * j + 1] > 0.94 &&
+              source[3 * j + 1] < 1.56,
           )
         )
           continue;
@@ -355,12 +435,15 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
           // Offset duplicate UV seam vertices identically, including the underarm.
           for (const [i, j] of vertices) {
             const ease =
-              0.0045 +
-              0.017 * Math.max(0, Math.min(1, (uv[2 * i + 1] - 0.26) / 0.15));
+              0.003 +
+              0.012 *
+                Math.max(0, Math.min(1, (1.3 - source[3 * i + 1]) / 0.26));
             const x = out[3 * j],
               y = out[3 * j + 1],
               z = out[3 * j + 2];
             const d = Math.max(0.07, Math.hypot(x, z));
+            out[3 * j + 1] +=
+              0.004 * Math.max(0, Math.min(1, (y - 1.4) / 0.06));
             out[3 * j] += (x * ease) / d;
             out[3 * j + 2] += (z * ease) / d;
             if (z > 0.04 && y > 1.05 && y < 1.39)
@@ -403,12 +486,26 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
       rig,
       color,
     });
-  const cap = rows.find((x) => x.cap);
+  // Ears and facial hair are also attached to Hair. Never serialize an
+  // empty glTF mesh, or remove the node if it still carries an accessory.
+  if (shaved && !wig.primitives.length) {
+    const hair = node("Hair");
+    const removed = hair.mesh;
+    delete hair.mesh;
+    delete hair.skin;
+    doc.meshes.splice(removed, 1);
+    for (const n of doc.nodes) if (n.mesh > removed) n.mesh--;
+  }
+  const cap = !shaved && color && catalog.find(
+    (r) => r.id === (p.locks?.Base || defaultScalp) && r.cap,
+  );
   return {
     packed: packAvatar(doc, chunks, size),
     maps,
     cap: cap && (await get(cap.cap)),
     garments,
+    suitMaterial,
+    collar,
     separates,
     waist,
   };
@@ -427,6 +524,7 @@ export async function dress(
   customHarness = false,
   detail = false,
   toenails,
+  suit = false,
 ) {
   const src = pixels(png),
     { width, height } = src,
@@ -450,6 +548,7 @@ export async function dress(
     }
   };
   apply(src);
+  if (suit) return masked();
   polish(data, width, height, toenails);
   // Both fitted rigs share the same chest UV islands. Shade the skin before
   // underwear and coverage masks so fabric always covers this optional layer.
@@ -481,25 +580,136 @@ export async function dress(
           layerMap(row.id + ".layer", row.ribbed ?? (await fabricMap(file))),
         ),
       );
-  for (const file of new Set(rows.flatMap((row) => row.mask)))
-    apply(pixels(await load("pieces/" + file)), true);
-  // The three harness variants ship with a completely white body mask.
-  // Their leggings share the body UVs. Hide only the covered pelvis and leg
-  // islands, leaving an inset at the waistband and ankle hems for movement.
-  if (rows.some((row) => /^Bottoms-14[023]$/.test(row.id)) && !customHarness) {
-    for (let y = Math.ceil(0.424 * height); y < 0.973 * height; y++) {
+  if (rows.some((row) => row.lined)) {
+    // The corset and belt panels are open at the front and back. Use the
+    // library bustier and fitted shorts as an integral lining on both rigs.
+    apply(pixels(await fabricMap("5217c25a1672cfe3.png")));
+    for (let y = Math.floor(0.44 * height); y < 0.632 * height; y++) {
       for (let x = 0; x < width; x++) {
-        const leg = x < 0.24 * width || x >= 0.76 * width;
-        // The narrow gusset sits between two foot islands.
-        const pelvis =
-          y < 0.569 * height ||
-          (Math.abs(x / width - 0.5) < 0.011 && y < 0.632 * height);
-        if (leg ? y >= 0.511 * height : pelvis)
-          data[(y * width + x) * 4 + 3] = 0;
+        const u = Math.abs(x / width - 0.5),
+          v = y / height;
+        const inside =
+          u > 0.26 ? v >= 0.51 && v < 0.575 : v < 0.57 || u < 0.011;
+        if (!inside) continue;
+        const i = (y * width + x) * 4;
+        data[i] = 40;
+        data[i + 1] = 33;
+        data[i + 2] = 36;
       }
     }
   }
-  return encode({ width, height, data, channels: 4 }, { zlib: { level: 1 } });
+  return masked();
+
+  // The suit shares skin UVs and coverage, but has its own opaque base.
+  async function masked() {
+    for (const file of new Set(rows.flatMap((row) => row.mask)))
+      apply(pixels(await load("pieces/" + file)), true);
+    // The three harness variants ship with a completely white body mask.
+    // Their leggings share the body UVs. Hide only the covered pelvis and leg
+    // islands, leaving an inset at the waistband and ankle hems for movement.
+    const denim = rows.some((row) => row.id === "Onepiece-a5920488d270de9b");
+    if (
+      (denim || rows.some((row) => /^Bottoms-14[023]$/.test(row.id))) &&
+      !customHarness
+    ) {
+      for (
+        let y = Math.ceil(0.424 * height);
+        y < (denim ? 0.87 : 0.973) * height;
+        y++
+      ) {
+        for (let x = 0; x < width; x++) {
+          const leg = x < 0.24 * width || x >= 0.76 * width;
+          // The narrow gusset sits between two foot islands.
+          const pelvis =
+            y < 0.569 * height ||
+            (Math.abs(x / width - 0.5) < 0.011 && y < 0.632 * height);
+          if (leg ? y >= 0.511 * height : pelvis)
+            data[(y * width + x) * 4 + 3] = 0;
+        }
+      }
+    }
+    return encode({ width, height, data, channels: 4 }, { zlib: { level: 1 } });
+  }
+}
+
+// The stock poncho has a discontinuity from thumb to thigh across a
+// single face. Bind its continuous UV rings to chest, hips and upper arms.
+function drapePoncho(pos, normal, uv, weights, joints, names, unit) {
+  const hips = names.indexOf("J_Bip_C_Hips"),
+    chest = names.indexOf("J_Bip_C_UpperChest"),
+    left = names.indexOf("J_Bip_L_UpperArm"),
+    right = names.indexOf("J_Bip_R_UpperArm");
+  if (Math.min(hips, chest, left, right) < 0) return;
+  const ramp = (t) => {
+    const f = Math.min(1, Math.max(0, t));
+    return f * f * (3 - 2 * f);
+  };
+  for (let i = 0; i < pos.length / 3; i++) {
+    const u = uv[2 * i],
+      v = uv[2 * i + 1];
+    if (v < 0.39) continue;
+    const side = u > 0.5 ? 1 : -1;
+    const a = Math.min(1, Math.abs(u - 0.5) / 0.482) * Math.PI;
+    const amount = ramp((v - 0.39) / 0.24);
+    const drop = (v - 0.47) / 0.5;
+    const arm = ramp((Math.sin(a) - 0.39) / 0.61);
+    const hip = (1 - arm) * ramp((v - 0.61) / 0.36);
+    joints.set([chest, hips, side > 0 ? left : right, 0], 4 * i);
+    weights.set([1 - arm - hip, hip, arm, 0], 4 * i);
+    // Invert the blended shoulder rotation so each ring falls on a
+    // smooth ellipse in the relaxed pose, with clearance over the cuffs.
+    const angle = unit > 1 ? 1.16 : 1.32;
+    const c = 1 - arm * (1 - Math.cos(angle)),
+      s = arm * Math.sin(angle);
+    const x = (0.213 + 0.115 * drop) * Math.sin(a) - 0.11;
+    const y = 1.224 - 0.395 * drop - 1.232;
+    const r = c * c + s * s;
+    const point = [
+      side * (0.11 + (c * x - s * y) / r),
+      1.232 + (s * x + c * y) / r,
+      (0.161 + 0.054 * drop) * Math.cos(a) + 0.006,
+    ];
+    // Use the inverse-transpose normal of the same drape. The original
+    // sleeve normals point across the new folds and leave dark triangles.
+    const nx = Math.sin(a) * 0.69,
+      ny = 0.16;
+    const n = [side * (c * nx - s * ny), s * nx + c * ny, Math.cos(a)];
+    for (let k = 0; k < 3; k++) {
+      const j = 3 * i + k;
+      pos[j] += amount * (point[k] * unit - pos[j]);
+      normal[j] += amount * (n[k] - normal[j]);
+    }
+    const j = 3 * i;
+    const length = Math.hypot(normal[j], normal[j + 1], normal[j + 2]);
+    if (length) for (let k = j; k < j + 3; k++) normal[k] /= length;
+  }
+}
+
+function easeSleeve(pos, weights, joints, names, unit, fitted) {
+  for (let i = 0; i < pos.length / 3; i++) {
+    const x = Math.abs(pos[3 * i]) / unit,
+      y = pos[3 * i + 1] / unit,
+      z = pos[3 * i + 2] / unit;
+    if (x < 0.065 || x > 0.275 || y < 1.01 || y > 1.31 || z < 0) continue;
+    const ease = Math.exp(
+      -(((x - (fitted ? 0.131 : 0.166)) / 0.052) ** 2) -
+        ((y - (fitted ? 1.165 : 1.158)) / 0.061) ** 2 -
+        ((z - 0.05) / 0.065) ** 2,
+    );
+    const start = i * 4;
+    let chest = -1,
+      arm = -1;
+    for (let k = start; k < start + 4; k++) {
+      const name = names[joints[k]];
+      if (name.endsWith("_UpperChest")) chest = k;
+      if (name.endsWith("_UpperArm")) arm = k;
+    }
+    if (chest < 0 || arm < 0) continue;
+    const transfer = weights[arm] * ease * (fitted ? 0.87 : 0.8);
+    weights[arm] -= transfer;
+    weights[chest] += transfer;
+    if (!fitted) pos[3 * i] -= Math.sign(pos[3 * i]) * 0.014 * unit * ease;
+  }
 }
 
 function skirtPanel(row) {
@@ -514,7 +724,6 @@ function skirtPanel(row) {
 function fitCut(source, row, unit, underCape) {
   const sleeve = underCape && (row.slot === "Tops" || row.slot === "Onepiece");
   const skirt = skirtPanel(row);
-  const draped = (row.family ?? row.id) === "Bottoms-8390ec170bdb1a5f";
   const shorts =
     row.slot === "Bottoms" &&
     (/short|cutoff/i.test(cutName(row)) || row.id === "Bottoms-131");
@@ -545,12 +754,6 @@ function fitCut(source, row, unit, underCape) {
       z *= 1.18;
       y += 0.037;
     } else {
-      if (draped) {
-        const rise = Math.max(0, Math.min(1, (y - 0.36) / 0.39));
-        y += 0.202 * rise * rise;
-        z += 0.023 * rise;
-        x *= 1 - 0.145 * rise ** 4;
-      }
       const volume = fall(y, 0.804, 0.103);
       const front = Math.tanh(z / 0.045);
       if (row.id === "Bottoms-141" && y < 0.53) continue;

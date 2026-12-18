@@ -43,12 +43,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "A newer commit is on main. Skipping this outdated release."
+            exit 0
+          fi
+          version=$(node -p "require('../../package.json').version")
           tag="studio-${GITHUB_SHA:0:12}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" Mazat.zip --clobber
           else
             gh release create "$tag" Mazat.zip --target "$GITHUB_SHA" --latest \
-              --title "Mazat Studio · ${GITHUB_SHA:0:12}" \
+              --title "Mazat Studio v$version · ${GITHUB_SHA:0:12}" \
               --notes "Download Mazat.zip for Windows and macOS. Extract the full folder and follow START HERE.txt. Includes the editor, templates, character assets and agent tools."
           fi
   publish:

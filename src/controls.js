@@ -1,4 +1,4 @@
-import { traits, enabled } from "./traits.js";
+import { traits, enabled, earDefaults } from "./traits.js";
 import {
   builds,
   buildLabel,
@@ -9,10 +9,11 @@ import {
   physiques,
   sculptSettings,
 } from "./physiques.js";
-import { hairRack, hairColors } from "./hair.js";
+import { bald, defaultScalp, hairRack, hairColors } from "./hair.js";
 import { t } from "./i18n.js";
 import {
   tintAll,
+  channelNames,
   rackEntries,
   finishes,
   cutName,
@@ -73,6 +74,7 @@ export function resetSection(p, initial, tab) {
   const keys = {
     Face: [
       "ears",
+      "earColors",
       "facePaint",
       "facialHair",
       "iris",
@@ -182,6 +184,85 @@ export function panel(root, tab, p, lib, parts, change, upload) {
   const colors = (list) =>
     list.map((color) => ({ value: color, color, label: color }));
   const stock = findModel(p.base);
+  function colorPicker(label, hexLabel, tint, applyTint, base) {
+    const swatches = Object.entries(fabrics).map(([label, color]) => ({
+      label,
+      color,
+      value: color,
+    }));
+    // Each column is a hue family, dark to light.
+    const rows = swatches.splice(0);
+    for (let i = 0; i < rows.length; i++)
+      swatches.push(rows[(i % 9) * 7 + Math.floor(i / 9)]);
+    heading(
+      label,
+      swatches.find((x) => x.color === tint)?.label ?? tint ?? "Base",
+    );
+    options(
+      [{ label: "Base", value: undefined }, ...swatches],
+      tint,
+      applyTint,
+      "swatches fabric-colors",
+    );
+    const hex = node("input", "fabric-hex");
+    hex.type = "text";
+    hex.maxLength = 7;
+    hex.placeholder = "#RRGGBB";
+    hex.spellcheck = false;
+    hex.setAttribute("aria-label", t(hexLabel));
+    hex.value = tint ?? base ?? "";
+    hex.oninput = () => {
+      hex.setCustomValidity("");
+    };
+    hex.onchange = () => {
+      const color = hex.value.trim().replace(/^#/, "");
+      if (!color) applyTint();
+      else if (/^[\da-f]{6}$/i.test(color))
+        applyTint("#" + color.toLowerCase());
+      else {
+        hex.setCustomValidity(t("Enter six hex digits, like #3F6092."));
+        hex.reportValidity();
+      }
+    };
+    hex.onkeydown = (e) => {
+      if (e.key === "Enter") hex.blur();
+    };
+    root.lastElementChild.firstElementChild.after(hex);
+  }
+  function earPalette() {
+    const channels = Object.keys(earDefaults);
+    const active = root.dataset.earChannel || channels[0];
+    const strip = node("div", "dye-tabs");
+    for (const [index, key] of channels.entries()) {
+      const button = node("button", "", channelNames[index]);
+      button.style.setProperty(
+        "--sample",
+        p.earColors?.[key] ?? earDefaults[key],
+      );
+      button.setAttribute("aria-pressed", String(active === key));
+      button.onclick = () => {
+        root.dataset.earChannel = key;
+        panel(root, tab, p, lib, parts, change, upload);
+      };
+      strip.append(button);
+    }
+    root.append(strip);
+    colorPicker(
+      "Ear color",
+      "Custom ear hex color",
+      p.earColors?.[active],
+      (value) =>
+        change((q) => {
+          if (value && value !== earDefaults[active])
+            (q.earColors ??= {})[active] = value;
+          else if (q.earColors) {
+            delete q.earColors[active];
+            if (!Object.keys(q.earColors).length) delete q.earColors;
+          }
+        }),
+      earDefaults[active],
+    );
+  }
   function traitPicker(key) {
     const labels = { none: "None", ...traits[key] };
     options(
@@ -206,13 +287,16 @@ export function panel(root, tab, p, lib, parts, change, upload) {
     const tabs = hair ? styles : { ...clothes, Earrings: "Earrings" },
       field = hair ? "locks" : "wear",
       defaultSlot = hair ? "AllHair" : "Tops";
-    const slot = root.dataset[field] || defaultSlot;
+    const shaved = hair && p.locks?.AllHair === bald;
+    const slot = shaved && root.dataset[field] === "Base"
+      ? defaultSlot : root.dataset[field] || defaultSlot;
     root.dataset[field] = slot;
     const chosen = p[field] || {};
     const row = node("div", "slot-tabs");
     const order = Object.entries(tabs).filter(([key]) => key !== "Onepiece");
     if (!hair) order.push(["Onepiece", tabs.Onepiece]);
     for (const [key, label] of order) {
+      if (shaved && key === "Base") continue;
       if (
         key !== "Earrings" &&
         key !== defaultSlot &&
@@ -297,12 +381,14 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       );
     }
     if (hair) tiles = hairRack(tiles, chosen[slot]);
-    if (!hair || !["Front", "Back", "AllHair"].includes(slot)) {
+    if (slot === "AllHair") tiles.unshift({ label: bald, value: bald });
+    if (!hair || !["Front", "Back", "AllHair", "Base"].includes(slot)) {
       tiles.unshift({ label: "None", value: "" });
     }
     const selected =
       chosen[slot] ||
-      (hair && !Object.keys(chosen).length && slot === defaultSlot
+      (slot === "Base" ? defaultScalp : "") ||
+      (hair && !chosen.Front && !chosen.Back && slot === defaultSlot
         ? p.style
         : "");
     heading(
@@ -336,7 +422,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
           panel(root, tab, p, lib, parts, change, upload);
         };
         if (filter.value)
-          tiles = tiles.filter((x) => !x.value || x.group === filter.value);
+          tiles = tiles.filter((x) => !x.group || x.group === filter.value);
         root.lastElementChild.replaceChild(
           filter,
           root.lastElementChild.lastElementChild,
@@ -350,7 +436,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         delete root.dataset.material;
         change((q) => {
           if (hair && findModel(value)) {
-            q.locks = {};
+            q.locks = chosen.Base ? { Base: chosen.Base } : {};
             q.style = value;
           } else if (
             value ||
@@ -368,19 +454,11 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       grid.dataset.group =
         root.dataset.groupSlot === slot ? root.dataset.hairGroup || "" : "";
       tiles.forEach((tile, i) => {
-        if (!tile.value) return;
+        if (!tile.group) return;
         const button = grid.children[i];
         button.append(node("strong", "hair-caption", tile.label));
-        button.title = [
-          t(tile.group),
-          t(tile.label),
-          tile.ids.length > 1 ? tile.ids.join(", ") : "",
-        ]
-          .filter(Boolean)
-          .join(" · ");
+        button.title = t(tile.group) + " · " + t(tile.label);
         button.dataset.group = tile.group;
-        if (tile.ids.length > 1)
-          button.append(node("small", "hair-copies", "×" + tile.ids.length));
       });
     } else {
       const byId = new Map(entries.map((item) => [item.id, item]));
@@ -561,6 +639,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       root.append(tabs);
       if (section !== "features") {
         traitPicker(section);
+        if (section === "ears" && enabled(p.ears)) earPalette();
         root.scrollTop = scroll;
         return;
       }
@@ -622,9 +701,10 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         set("lip"),
       );
     }
-  } else if (tab === "Hair" && parts.hair) {
+  } else if (tab === "Hair" && (stock || parts.hair)) {
     if (stock) rack(true);
-    if (!lib.importOnly) {
+    const shaved = p.locks?.AllHair === bald;
+    if (!lib.importOnly && (!shaved || enabled(p.facialHair))) {
       heading("Hair color", p.hair || "Original");
       options(
         hairColors(lib.hair).map((x) => ({ ...x, value: x.label })),
@@ -633,7 +713,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         "swatches hair-colors",
       );
     }
-    if (parts.face) sliders(groups.Hair);
+    if (parts.face && !shaved) sliders(groups.Hair);
   } else if (tab === "Body" && (parts.skin || (parts.face && parts.body))) {
     if (stock) {
       heading("Style");
@@ -839,19 +919,6 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         ? undefined
         : first;
     const texture = p.textures[i] ?? p.textures[index];
-    const swatches = Object.entries(fabrics).map(([label, color]) => ({
-      label,
-      color,
-      value: color,
-    }));
-    // Each column is a hue family, dark to light.
-    const rows = swatches.splice(0);
-    for (let i = 0; i < rows.length; i++)
-      swatches.push(rows[(i % 9) * 7 + Math.floor(i / 9)]);
-    heading(
-      "Fabric color",
-      swatches.find((x) => x.color === tint)?.label ?? tint ?? "Base",
-    );
     const applyTint = (value) =>
       change((q) => {
         if (current.all) return tintAll(q, selected, current.all, value);
@@ -859,36 +926,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         if (value) q.tints[i] = value;
         else delete q.tints[i];
       });
-    options(
-      [{ label: "Base", value: undefined }, ...swatches],
-      tint,
-      applyTint,
-      "swatches fabric-colors",
-    );
-    const hex = node("input", "fabric-hex");
-    hex.type = "text";
-    hex.maxLength = 7;
-    hex.placeholder = "#RRGGBB";
-    hex.spellcheck = false;
-    hex.setAttribute("aria-label", t("Custom fabric hex color"));
-    hex.value = tint ?? "";
-    hex.oninput = () => {
-      hex.setCustomValidity("");
-    };
-    hex.onchange = () => {
-      const color = hex.value.trim().replace(/^#/, "");
-      if (!color) applyTint();
-      else if (/^[\da-f]{6}$/i.test(color))
-        applyTint("#" + color.toLowerCase());
-      else {
-        hex.setCustomValidity(t("Enter six hex digits, like #3F6092."));
-        hex.reportValidity();
-      }
-    };
-    hex.onkeydown = (e) => {
-      if (e.key === "Enter") hex.blur();
-    };
-    root.lastElementChild.firstElementChild.after(hex);
+    colorPicker("Fabric color", "Custom fabric hex color", tint, applyTint);
     if (current.all?.length > 1) return;
     const button = node(
       "button",

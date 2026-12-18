@@ -29,7 +29,10 @@ export function fitShoes(model, row, male) {
     { doc } = model;
   for (const mesh of doc.meshes)
     for (const p of mesh.primitives) {
-      if (!/_Body_\d+_SKIN/.test(doc.materials[p.material].name)) continue;
+      const material = doc.materials[p.material];
+      const suit =
+        material.extras?.mazatFabric?.key === "InnerTop-Initial_010.0";
+      if (!suit && !/_Body_\d+_SKIN/.test(material.name)) continue;
       const a = p.attributes.POSITION,
         pos = stream(model, a);
       for (const v of new Set(stream(model, p.indices))) {
@@ -37,6 +40,13 @@ export function fitShoes(model, row, male) {
           x = pos[i] / unit,
           y = pos[i + 1] / unit,
           z = pos[i + 2] / unit;
+        if (suit && !open && y < 0.178) {
+          // The stocking is a separate, thicker shell around the ankle.
+          const tuck = Math.min(1, (0.178 - y) / 0.075);
+          pos[i] += unit * tuck * (Math.sign(x) * 0.079 - x) * 0.17;
+          pos[i + 2] -= unit * tuck * (z + 0.01) * 0.12;
+          pos[i + 1] += unit * tuck * (0.035 - y) * 0.12;
+        }
         if (y > 0.125) continue;
         const center = Math.sign(x) * 0.079;
         const k = Math.min(1, (0.125 - y) / 0.072);

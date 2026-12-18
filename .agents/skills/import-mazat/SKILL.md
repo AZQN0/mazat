@@ -9,6 +9,8 @@ Use Home → Integrate with agent. Select the game engine and the requested char
 
 Use the exact manifest ID including its hash suffix. Compare each model with `references/<id>.png` at the same aspect ratio and pose. In saved recipes Anime is called Sculpt. PS2 needs a separate material pass in addition to its low-poly VRM. A valid rig can still have the wrong appearance.
 
+The PS2 editor uses the Mazat shader at the viewport resolution. Preserve nearest sampling on the low-resolution textures and render the scene at native resolution. The VRM carries reduced geometry, textures and vertex colors. A generic MToon viewer chooses its own resolution and lighting.
+
 ## Game projects
 
 Close the editor. Use a backup or clean project. Run this from the extracted kit with Python 3.10+.
@@ -51,6 +53,6 @@ If Momo's sleeves render black, inspect the strawberry dress base material. In t
 
 ## Acceptance
 
-Compare the neutral 27° vertical portrait at 768 × 896 for Anime and Chibi. Use 216 × 252 and nearest-neighbor upscaling for PS2. Check eyes, hair contour, sleeves, belts, seams and skin against the kit PNG. Orbit and exercise a blink and a pose when supported. Report which checks ran, the paths, versions and residual differences. Three.js is the reference implementation. Other PS2 previews approximate the highlights and omit the exact screen dither. A preview check alone cannot certify a packaged game or a different platform.
+Compare the neutral 27° vertical portrait at 768 × 896 for Anime, Chibi and PS2. Check eyes, hair contour, sleeves, belts, seams and skin against the kit PNG. Orbit and exercise a blink and a pose when supported. Report which checks ran, the paths, versions and residual differences. Three.js is the reference implementation. Other PS2 previews approximate the highlights and omit the exact screen dither. A preview check alone cannot certify a packaged game or a different platform.
 
 See [the measured results](../../../docs/compatibility.md) and the kit README for the supported configuration.

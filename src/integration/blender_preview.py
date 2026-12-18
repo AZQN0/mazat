@@ -129,7 +129,7 @@ def build():
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
     retro = entry.get("style") == "PS2"
-    scene.render.resolution_x, scene.render.resolution_y = (216,252) if retro else (768,896)
+    scene.render.resolution_x, scene.render.resolution_y = (768, 896)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "Standard"

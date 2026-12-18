@@ -92,7 +92,7 @@ This creates an editable .blend and a reference-angle PNG. The PS2 scene uses a 
 
 Use manifest.json for model IDs, file hashes and light direction. Start with ${id}. The reference PNGs show the exported VRMs in neutral Mazat studio lighting, in the rig rest pose. The camera is at +Z, vertical FOV 27°, aimed at 67% of avatar height from 1.53 heights away. Light angles are degrees. Light intensity is a percentage of Mazat's default. Studio uses a warm directional key (#fffaf4, 1.85 at 100%) and a hemisphere fill (#ffffff over #e4e2f0, 1.35). Adjust light units for your renderer.
 
-PS2 uses a 216 × 252 reference. For similar pixel size, render to a 252-pixel-high target at your chosen aspect ratio and upscale with point sampling. Unity and Unreal approximate the lighting. The exact screen dither and hair highlights live in the Three.js loader.
+All styles use a 768 × 896 reference. Render PS2 at the viewport resolution with the Mazat shader. Unity and Unreal approximate the lighting. The exact screen dither and hair highlights live in the Three.js loader.
 
 Load each saved model again, verify materials and skeleton, and compare the result with references/. Check skin and eye highlights, fabric hue, transparency and silhouettes. Verify blink where authored. Existing game lighting, post effects and outline implementations can change the look. Preview animation and environments are separate from the VRM. Do not publish the included personal assets.
 `;
@@ -109,9 +109,7 @@ async function reference(renderer, bytes, light) {
     if (!userData.vrm) throw Error(t("Expected a VRM 1.0 model."));
     applyMazatStyle(userData.vrm, parser.json);
     userData.vrm.userData?.setPS2Light?.(light);
-    if (parser.json.asset.extras?.mazatBuild === "PS2")
-      renderer.setSize(216, 252);
-    else renderer.setSize(768, 896);
+    renderer.setSize(768, 896);
     userData.vrm.update(0);
     const scene = new T.Scene();
     scene.add(root, ...studioLights(light));

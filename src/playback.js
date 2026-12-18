@@ -1,6 +1,7 @@
 import { t } from "./i18n.js";
 import { Quaternion } from "three";
 import { still } from "./motion.js";
+const maleIdle = "studio-243"; // Change wait m
 const automatic = ["relaxed", "happy", "surprised", "sad", "angry"];
 const catalog = globalThis.document?.documentElement?.matches("[data-import-only]")
   ? Promise.resolve([])
@@ -54,7 +55,7 @@ export function playback() {
     selected = id;
     const entry = (await catalog).find((x) => x.id === id);
     if (token !== seq) return;
-    if (!entry) return id === "rpg-relax" ? load("kawaii-idle-01") : undefined;
+    if (!entry) return id === maleIdle ? load("kawaii-idle-01") : undefined;
     try {
       const r = await fetch("./library/motion/" + entry.id + ".bin");
       if (!r.ok) throw Error("Missing motion file");
@@ -170,7 +171,7 @@ export function playback() {
     tPose = false;
     clip = null;
     resetPose();
-    load(body === "Male" ? "rpg-relax" : "kawaii-idle-01");
+    load(body === "Male" ? maleIdle : "kawaii-idle-01");
   }
   function panel(el, sync) {
     el.replaceChildren();

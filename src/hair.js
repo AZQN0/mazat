@@ -1,5 +1,13 @@
 import groups from "./hairstyles.json" with { type: "json" };
 
+export const bald = "Bald";
+export const defaultScalp = "Base-Default";
+
+export function normalizeHair(project) {
+  if (project.locks?.AllHair !== "AllHair-3ca2030c14e052a4") return project;
+  return { ...project, locks: { ...project.locks, AllHair: "AllHair-229" } };
+}
+
 // IDs stay valid for projects and agents. Collapse only verified copies.
 const index = new Map();
 for (const [slot, styles] of Object.entries(groups)) {
@@ -21,12 +29,21 @@ export function hairStyle(row) {
     }
   );
 }
+// The coiled bun is a subset of Twisted bun without the extra side lock.
+// Share a picker tile while preserving the exact mesh in older projects.
+export function hairChoice(row) {
+  const info = hairStyle(row);
+  return info.ids[0] === "AllHair-d8ef7bb1655122d1"
+    ? index.get("AllHair-9d94523aea539770")
+    : info;
+}
 export function hairRack(rows, selected) {
   const found = new Map();
   for (const row of rows) {
-    const info = hairStyle(row);
+    const info = hairChoice(row);
     const key = info.ids[0];
-    if (!found.has(key) || row.id === selected)
+    if (!found.has(key) || row.id === selected ||
+        (row.id === key && found.get(key).id !== selected))
       found.set(key, { ...row, ...info });
   }
   return [...found.values()].sort((a, b) => a.order - b.order);

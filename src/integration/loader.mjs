@@ -49,9 +49,7 @@ export async function previewMazat(id, canvas, base = "/mazat/") {
     antialias: true,
     preserveDrawingBuffer: true,
   });
-  const retro = !!vrm.userData?.setPS2Light;
-  if (retro) canvas.style.imageRendering = "pixelated";
-  renderer.setSize(retro ? 216 : 768, retro ? 252 : 896, false);
+  renderer.setSize(768, 896, false);
   renderer.render(scene, camera);
   return { vrm, scene, camera, renderer };
 }

@@ -87,6 +87,10 @@ function planes(model) {
 // The shared face UV uses the same landmarks on both starters. Work over the
 // final skin and makeup maps so custom colors and markings survive.
 function portrait(img, lip) {
+  const fade = (a) => {
+    const u = Math.max(0, Math.min(1, a));
+    return u * u * (3 - 2 * u);
+  };
   const { width: w, height: h, channels: c, data: d } = img;
   if (c < 3 || img.depth !== 8) return;
   const pigment = (lip || "#743a3e")
@@ -98,9 +102,12 @@ function portrait(img, lip) {
       const x = Math.abs((i + 0.5) / w - 0.5) * 400,
         y = ((j + 0.5) * 400) / h,
         k = c * (j * w + i);
-      if (y < 124 || x > 145) continue;
+      // Feather the portrait tint into the untouched upper forehead and
+      // temples. A hard UV cutoff leaves a horizontal stripe under bangs.
+      const coverage = fade((y - 78) / 74) * fade((145 - x) / 27);
+      if (!coverage) continue;
       function tint(v, rgb) {
-        let t = Math.min(1, Math.max(0, v));
+        const t = coverage * Math.min(1, Math.max(0, v));
         for (let n = 0; n < 3; n++)
           d[k + n] = Math.round(d[k + n] * (1 - t) + rgb[n] * t);
       }
