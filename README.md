@@ -6,6 +6,12 @@ Create a rigged Chibi, Anime or PS2 character for a game or animation. Try a dif
 
 **[Launch the editor](https://mazat.maravilla.fun/studio/)** · [Download for Windows and macOS](https://github.com/maravillalabs/mazat/releases/latest/download/Mazat.zip) · [Play Canopy Walk](https://mazat.maravilla.fun/#play) · [Read the guides](https://mazat.maravilla.fun/docs/intro/)
 
+## Launch trailer
+
+https://github.com/user-attachments/assets/0e4baf39-dd09-4fde-a6f9-b5fcadf5feb3
+
+[Download the widescreen trailer](https://github.com/maravillalabs/mazat/releases/download/showcase-2026/Mazat-Launch-Trailer.mp4) · 52 seconds · 1080p · 60 fps · 91 MB
+
 ## Try it in two minutes
 
 1. Open the editor in a browser with WebGL 2. Start from one of 12 templates or choose **New character** and pick a style and body.
