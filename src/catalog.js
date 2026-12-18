@@ -1,3 +1,4 @@
+import { bodyAge } from "./body-age.js";
 import { validateTraits } from "./traits.js";
 import { builds, defaultPreset, sculptSettings } from "./physiques.js";
 import { shadingFor } from "./shading.js";
@@ -79,6 +80,8 @@ export const brows = [
 ];
 export const irises = ["Yvette", "Rimor", "Ella", "Raya", "Samira", "Astrid"];
 export const qazmonControls = {
+  age: "Body age (years)",
+  profileBalance: "Profile balance",
   headSize: "Head size",
   bodyWidth: "Body width",
   shoulderSlope: "Shoulder slope",
@@ -276,7 +279,7 @@ export function validate(p, lib) {
     if (
       !Object.hasOwn(features, key) ||
       !Number.isFinite(v) ||
-      Math.abs(v) > 100
+      (key === "age" ? !Number.isInteger(v) || v < bodyAge.min || v > bodyAge.max : Math.abs(v) > 100)
     )
       throw Error("Invalid shape control: " + key);
   for (const value of [p.eyeColor, p.lip, ...Object.values(p.tints)])

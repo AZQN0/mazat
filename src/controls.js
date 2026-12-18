@@ -1,3 +1,4 @@
+import { bodyAge } from "./body-age.js";
 import { traits, enabled, earDefaults } from "./traits.js";
 import {
   builds,
@@ -150,13 +151,15 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         output = node("output", "");
       const input = node("input", "");
       input.type = "range";
-      input.min = -100;
-      input.max = 100;
-      input.value = (sculpt?.values ?? p.values)[k] || 0;
+      const age = !sculpt && k === "age";
+      input.min = age ? bodyAge.min : -100;
+      input.max = age ? bodyAge.max : 100;
+      input.value = (sculpt?.values ?? p.values)[k] ?? (age ? bodyAge.reference : 0);
       input.setAttribute("aria-label", t(labels[k]));
       const update = () => {
         output.textContent = input.value;
-        input.style.setProperty("--pct", 50 + Number(input.value) / 2 + "%");
+        const fraction = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+        input.style.setProperty("--pct", fraction * 100 + "%");
       };
       update();
       input.oninput = () => {

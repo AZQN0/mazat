@@ -23,10 +23,12 @@ The field in [qazmon.js](../src/qazmon.js) uses the rest shoulder line, wrists, 
 
 ### Proportions
 
-In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. The fourteen sliders live in the project’s `values` object and accept numbers from -100 to 100. A missing value is equivalent to zero. Existing projects keep their saved slider values. Changing the physique preset preserves these ratios.
+In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. **Body age (years)** accepts whole years from 20 to 65, with 35 as the reference for existing projects. The other sliders in the project’s `values` object accept numbers from -100 to 100 and default to zero. Existing projects keep their saved slider values. Changing the physique preset preserves these ratios.
 
 | Slider | Project key | Increasing the value |
 | --- | --- | --- |
+| Body age (years) | `age` | Interpolates adult body silhouettes at 20, 35, 50 and 65 while keeping the head and face fixed |
+| Profile balance | `profileBalance` | Balances the trunk above the thigh, rounds the shoulder and brings the calf curve closer to the knee |
 | Head size | `headSize` | Enlarges the head and hair around a pivot below the eyes |
 | Body width | `bodyWidth` | Broadens the trunk and moves the arms outward |
 | Abdomen volume | `midsection` | Adds width and forward depth around the waist |
@@ -42,7 +44,9 @@ In **Body → Proportions**, adjust the overall silhouette before choosing the f
 | Hand size | `handSize` | Enlarges the hands from the wrist |
 | Foot size | `footSize` | Scales each foot and blends into the ankle |
 
-The three profile controls default to zero, so existing projects retain their profile. Check the angles from both sides with the arms extended. Adjust thorax depth first, then lumbar fullness and glute height. Compare the upper back, waist and seat against the same vertical line. Keep the camera and pose fixed when comparing shapes.
+Age is an artistic preset applied to the saved physique. From 20 to 35, the shoulders fill out. At 50 the waist broadens, and toward 65 the shoulders relax and the arms taper. These choices describe one interpretation of the character. Adjust individual proportions independently. Returning to 35 removes the offsets. Double-clicking the age slider restores this reference. Other builds ignore it. The Qazmon shading preset also softens the ink marks on the stock torso atlas.
+
+Profile adjustments are independent of age. Check the angles from both sides with the arms extended. Adjust thorax depth first, then lumbar fullness and glute height. Compare the upper back, waist and seat against the same vertical line. Keep the camera and pose fixed when comparing shapes.
 
 Use a front view to check span and a side view to check depth. Measure the same landmarks and pose before comparing variants. Hats and thick soles change the visible height. Review the collar, cuffs and trouser legs after large changes.
 

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Matrix4, Vector3, Quaternion } from "three";
-import { sculptStarter } from "../src/catalog.js";
+import { sculptStarter, validate } from "../src/catalog.js";
 import { decode } from "fast-png";
 import { compose, imageAt } from "../src/compose.js";
 import { readAvatar } from "../src/avatar.js";
@@ -87,6 +87,42 @@ for (const base of ["Rimor", "Yvette-Proto"]) {
   });
 }
 
+test("Qazmon age is in years and 35 preserves the unaged project", async () => {
+  const p = { ...sculptStarter("Tio"), build: "Qazmon", shading: { preset: "Qazmon" },
+    wear: { InnerBottom: "InnerBottom-Default" }, tints: {} };
+  const at = age => ({ ...p, values: { ...p.values, age } });
+  for (const age of [20, 34, 35, 50, 65]) validate(at(age), lib);
+  for (const age of [0, 19, 35.5, 66, "35", NaN])
+    assert.throws(() => validate(at(age), lib), /age/);
+  const build = async project => readAvatar(await compose(project, lib, load));
+  const baseline = await build(p);
+  const face = m => stream(m, m.doc.meshes[m.doc.nodes.find(n => n.name === "Face").mesh].primitives[0].attributes.POSITION);
+  const brow = m => m.doc.materials.find(mat => /_FaceBrow_/.test(mat.name)).pbrMetallicRoughness.baseColorFactor;
+  const eyes = m => bounds(m, /_EyeIris_/);
+  const old = await build(at(65));
+  const young = await build(at(20));
+  const ref = await build(at(35));
+  assert.deepEqual(eyes(baseline), eyes(ref));
+  assert.deepEqual(face(ref), face(baseline));
+  assert.deepEqual(brow(ref), brow(baseline));
+  const skin = m => stream(m, m.doc.meshes.flatMap(x => x.primitives)
+    .find(p => /_Body_00_SKIN/.test(m.doc.materials[p.material].name)).attributes.POSITION);
+  assert.deepEqual(skin(ref), skin(baseline));
+  const index = ref.doc.materials.findIndex(mat => /_Body_00_SKIN/.test(mat.name));
+  const atlas = decode(imageAt(ref, index));
+  const level = y => atlas.data[(y * atlas.width + 1024) * atlas.channels];
+  assert.ok(level(842) > level(811) * .55 && level(842) < level(811));
+  for (const m of [young, old]) {
+    assert.deepEqual(face(m), face(ref));
+    assert.deepEqual(brow(m), brow(ref));
+    assert.notDeepEqual(skin(m), skin(ref));
+  }
+  for (const m of [young, old]) {
+    checkBindPose(m);
+    assert.deepEqual(m.doc.extensions.VRMC_vrm.expressions, ref.doc.extensions.VRMC_vrm.expressions);
+  }
+});
+
 test("Qazmon ratios independently adjust a rig", async () => {
   const p = { ...sculptStarter("Tio"), build: "Qazmon" };
   const neutral = readAvatar(await compose(p, lib, load));
@@ -141,6 +177,17 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     }
     const mapFor = (values) => qazmonProportions(source, values, gender, { preset: "Athletic" }).body;
     const neutral = mapFor({});
+    const rest = mapFor({ age: 35 });
+    const legProfile = mapFor({ profileBalance: 100 });
+    assert.ok(legProfile(.08*scale,.52*scale,-.07*scale)[2] < rest(.08*scale,.52*scale,-.07*scale)[2]);
+    for (let age = 20; age <= 65; age++) {
+      const current = mapFor({ age });
+      const pt = current(.116*scale,1.15*scale,0);
+      assert.ok(pt.every(Number.isFinite));
+      assert.ok(Math.abs(pt[0] - mapFor({ age: Math.max(20,age-1) })(.116*scale,1.15*scale,0)[0]) < .003*scale);
+      // A slightly wider stance can translate the ankle sideways.
+      assert.deepEqual(current(.08*scale,0,.10*scale).slice(1),rest(.08*scale,0,.10*scale).slice(1));
+    }
     const slope = mapFor({ shoulderSlope: 100 });
     const depth = mapFor({ thoraxDepth: 100 });
     const fill = mapFor({ lumbarFill: 100 });

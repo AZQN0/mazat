@@ -1,3 +1,4 @@
+import { agedBody } from "./body-age.js";
 import { frame } from "./sculpt.js";
 import { sculptSettings } from "./physiques.js";
 import { Matrix3, Vector3 } from "three";
@@ -53,7 +54,9 @@ export function qazmonProportions(model, values = {}, gender = "Male", settings)
 }
 
 // A preview can reuse its rest landmarks while dragging a slider.
-export function qazmonField({ rig, cap, iris }, values, gender, settings) {
+export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
+  const { values, sculpt: shape } = agedBody(saved, sculptSettings(gender, settings).values);
+  const balance = (values.profileBalance ?? 0) / 100;
   const eyeY = (iris.min[1] + iris.max[1]) / 2;
   const eyeX = iris.max[0] * 0.69;
   const unit = cap.min[1] / 1.527;
@@ -90,7 +93,6 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
   const shoulder = rig.arm.x / scale, elbow = rig.elbow.x / scale;
   const wrist = rig.wrist.x / scale, axis = rig.hip.x / scale;
   const male = gender === "Male";
-  const shape = sculptSettings(gender, settings).values;
   const v = k => (shape[k] ?? 0) / 100;
   const wide = (values.bodyWidth ?? 0) / 100;
   const belly = (values.midsection ?? 0) / 100;
@@ -337,6 +339,31 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       const rear = smooth(-d,.005,.075) * bell(a,.067,.067);
       Z += band * rear * (.008 * bell(arc,.917,.036) - .007 * bell(arc,.991,.048));
       Y -= band * .014 * (1 - smooth(a,.02,.114)) * bell(h,.943,.088);
+    }
+    if (balance && h > 1.22 && h < 1.535) {
+      // Round the inner edge of the shoulder and carry the lower arc
+      // of the arm across the elbow, without moving the wrist.
+      const band = balance * smooth(h,1.22,1.31) * (1 - smooth(h,1.49,1.535));
+      const cap = bell(a,shoulder + .088,.064) * smooth(h,1.42,1.482);
+      const crease = bell(a,shoulder - .018,.037) * bell(h,1.343,.043);
+      const joint = bell(a,elbow - .033,.036) * (1 - smooth(h,1.38,1.428));
+      Y += band * (.017 * crease - .011 * cap - .011 * joint);
+    }
+    // Balance the trunk over the ankle. Fill behind the knee, carry
+    // the calf higher and bring the upper thigh back underneath the hip.
+    // Translation along Z leaves the frontal widths unchanged.
+    if (balance && h > .12 && h < 1.48) {
+      const calf = smooth(h,.12,.25) * (1 - smooth(h,.60,.74));
+      const rear = smooth(-d,.005,.075);
+      const shin = .006 * bell(h,.37,.13) - .003 * bell(h,.53,.056);
+      const hollow = .015 * rear * bell(h,.533,.061);
+      const hip = smooth(h,.68,.82) * (1 - smooth(h,1.25,1.48));
+      const thigh = .007 * bell(h,.852,.072) * (1 - .58 * rear);
+      const trunk = .007 * bell(h,1.057,.115) + .003 * bell(h,1.299,.105);
+      const fold = .010 * rear * bell(h,.957,.033);
+      X += balance * a * (.028 * bell(h,1.090,.068) - .014 * bell(h,1.22,.045)) *
+        smooth(h,.85,1.0) * (1 - smooth(h,1.24,1.31));
+      Z += balance * (calf * (shin - hollow) + hip * (trunk + fold - thigh));
     }
     const point = [sign * X * scale, Y * scale, Z * scale];
     const blend = skin ? smooth(h, 1.48, 1.535) : 0;

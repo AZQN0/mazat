@@ -116,8 +116,8 @@ function dressSkin(original, tone, key, style, cloth) {
 }
 // The numbered Body atlas puts the three neck islands above the
 // collarbone strokes at y=268. Flatten before placing any fabric layers.
-function neck(png, tone, tint) {
-  const key = "neck/" + tone;
+function neck(png, tone, tint, soft) {
+  const key = "neck/" + tone + (soft ? "/soft" : "");
   if (skins.has(key)) return skins.get(key);
   const image = decode(png),
     { width, height } = image;
@@ -131,6 +131,26 @@ function neck(png, tone, tint) {
       const i = (y * width + x) * channels;
       for (let k = 0; k < 3; k++) data[i + k] = data[sample + k];
     }
+  }
+  if (soft) {
+    // Replace the broken black strokes on the stock torso UV island
+    // with broad, tapered shadows in the current skin tone.
+    const falloff = t => Math.exp(-t*t);
+    const shade = (x,y,w) => {
+      const i = (width*y + x) * channels;
+      for (let k=0; k<3; k++)
+        data[i+k] = Math.round(data[sample+k] * (1 - w * [.58, 1, 1.12][k]));
+    };
+    for (let y=256; y<312; y++)
+      for (let x=884; x<1164; x++) {
+        const u = Math.abs(x - 1024);
+        const line = 285 - .23 * u + 6 * falloff(u/15);
+        const fade = falloff((u-48)/58) * (1 - falloff(u/10));
+        shade(x,y, .105 * fade * falloff((y-line)/5));
+      }
+    for (let y=816; y<868; y++)
+      for (let x=998; x<1050; x++)
+        shade(x,y, .23 * falloff((x-1024)/8) * falloff((y-840)/6));
   }
   const result = encode(
     { width, height, channels, data },
@@ -451,6 +471,7 @@ export async function compose(p, lib, load, beforeSculpt) {
     )
       throw Error("Invalid material index: " + index);
   }
+  const softTorso = p.build === "Qazmon" && shading?.preset === "Qazmon" && !imported;
   const changes = fitted.maps || new Map(),
     skin = skinFor(lib, p.tone),
     color = lib.hair.find((h) => h.label === p.hair);
@@ -474,7 +495,7 @@ export async function compose(p, lib, load, beforeSculpt) {
     if (skin && (role === "body" || role === "face"))
       image = await load(skin[role]);
     if (skin && role === "body")
-      image = neck(image, p.tone, skin.fantasy && skin.color);
+      image = neck(image, p.tone, skin.fantasy && skin.color, softTorso);
     if (skin && role === "face")
       image = faceColor(
         image,
@@ -528,6 +549,7 @@ export async function compose(p, lib, load, beforeSculpt) {
         detail,
         p.toenails,
         customHarness,
+        softTorso,
         rig,
         p.tone,
         p.wear,
@@ -653,6 +675,8 @@ export async function compose(p, lib, load, beforeSculpt) {
   const weld = ["Chibi", "Qazmon"].includes(p.build) ? neckSeam(model) : null;
   if (usesSculpt(p.build)) {
     const shared = { ...p.values };
+    delete shared.age;
+    delete shared.profileBalance;
     for (const key of bodyKeys) delete shared[key];
     shape(model, shared);
     fitDrape(model, true);
