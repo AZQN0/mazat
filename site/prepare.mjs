@@ -73,6 +73,7 @@ for (const path of [
     "cel",
     "chibi",
     "qazmon",
+    "shoulders",
     "body-age",
     "compose",
     "dyes",

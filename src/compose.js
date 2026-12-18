@@ -1,6 +1,7 @@
 import { bald, normalizeHair } from "./hair.js";
 import { markings } from "./markings.js";
 import { fitShoes } from "./footwear.js";
+import { refineShoulders } from "./shoulders.js";
 import { applyProportions, chibi, neckSeam } from "./chibi.js";
 import { qazmonProportions } from "./qazmon.js";
 import { sculpt, fitDrape } from "./sculpt.js";
@@ -449,7 +450,7 @@ export async function compose(p, lib, load, beforeSculpt) {
     lib.hair.find((h) => h.label === p.hair)?.color,
   );
   const model = readAvatar(fitted.packed || assembled.slice()),
-    { doc, binary } = model;
+    { doc } = model;
   if (doc.images?.some((img) => img.uri && !img.uri.startsWith("data:")))
     throw Error("Use a self-contained VRM with embedded images.");
   if (fitted.collar) {
@@ -672,10 +673,13 @@ export async function compose(p, lib, load, beforeSculpt) {
       if (source) changes.set(i, mangaMap(source, doc.materials[i].name || ""));
     }
   }
+  if (!imported && p.build === "Qazmon" && p.values.shoulderRoundness > 0)
+    refineShoulders(model);
   const weld = ["Chibi", "Qazmon"].includes(p.build) ? neckSeam(model) : null;
   if (usesSculpt(p.build)) {
     const shared = { ...p.values };
     delete shared.age;
+    delete shared.shoulderRoundness;
     delete shared.pectoralFlow;
     delete shared.shoulderFlow;
     delete shared.thighFlow;
@@ -719,7 +723,7 @@ export async function compose(p, lib, load, beforeSculpt) {
     }
     if (!portrait) delete doc.extensions.VRMC_vrm.meta.thumbnailImage;
   }
-  const packed = packAvatar(doc, [binary], binary.length, portrait);
+  const packed = packAvatar(doc, [model.binary], model.binary.length, portrait);
   const result = changes.size ? replaceTextures(packed, changes) : packed;
   if (p.build === "PS2") return ps2Avatar(result, p, imageAt);
   return p.build === "Chibi" ? mobileAvatar(result) : result;

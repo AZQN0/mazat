@@ -81,6 +81,7 @@ export const brows = [
 export const irises = ["Yvette", "Rimor", "Ella", "Raya", "Samira", "Astrid"];
 export const qazmonControls = {
   age: "Body age (years)",
+  shoulderRoundness: "Shoulder roundness",
   pectoralFlow: "Pectoral transition",
   shoulderFlow: "Shoulder transition",
   thighFlow: "Seat to thigh transition",

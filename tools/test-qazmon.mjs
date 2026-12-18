@@ -123,6 +123,28 @@ test("Qazmon age is in years and 35 preserves the unaged project", async () => {
   }
 });
 
+for (const baseName of ["Tio", "Astrid"]) test(`rounded shoulders preserve skinning on ${baseName}`, async () => {
+  const p = { ...sculptStarter(baseName), build: "Qazmon" };
+  const make = async value => {
+    const m = readAvatar(await compose({ ...p, values: { ...p.values, shoulderRoundness: value } }, lib, load));
+    const part = m.doc.meshes.flatMap(mesh => mesh.primitives)
+      .find(q => /_Body_00_SKIN/.test(m.doc.materials[q.material].name));
+    return { m, pos: stream(m, part.attributes.POSITION), ids: stream(m, part.indices),
+      weights: stream(m, part.attributes.WEIGHTS_0) };
+  };
+  const base = await make(0), cap = await make(85);
+  assert.ok(cap.pos.length > base.pos.length && cap.ids.length > base.ids.length);
+  assert.ok(cap.ids.every(i => i < cap.pos.length / 3));
+  assert.equal(cap.weights.length / 4, cap.pos.length / 3);
+  assert.ok(cap.pos.every(Number.isFinite));
+  for (let i=base.pos.length/3; i<cap.pos.length/3; i++) {
+    assert.ok(Math.abs(cap.pos[3*i]) > .03 && cap.pos[3*i+1] > 1);
+    const sum = cap.weights.subarray(i*4, i*4+4).reduce((a,b) => a+b, 0);
+    assert.ok(Math.abs(sum - 1) < 1e-5);
+  }
+  checkBindPose(cap.m);
+});
+
 test("Qazmon ratios independently adjust a rig", async () => {
   const p = { ...sculptStarter("Tio"), build: "Qazmon" };
   const neutral = readAvatar(await compose(p, lib, load));
@@ -179,6 +201,20 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     const neutral = mapFor({});
     const rest = mapFor({ age: 35 });
     // The front and rear controls are local and symmetric on both meshes.
+    const rounded = mapFor({ shoulderRoundness: 100 });
+    const shallow = mapFor({ shoulderRoundness: -100 });
+    for (const sign of [-1, 1]) {
+      // The socket on Astrid is closer to the spine than on Tio.
+      const crown = [sign*(arm.x - .01*scale), 1.46*scale, -.035*scale];
+      assert.ok(rounded(...crown)[1] > rest(...crown)[1], "round the shoulder cap");
+      assert.ok(shallow(...crown)[1] < rest(...crown)[1]);
+      for (const xyz of [[sign*arm.x, arm.y, arm.z],
+        [sign*.162*scale, 1.339*scale, -.006*scale],
+        [sign*.084*scale, 1.36*scale, -.082*scale],
+        [sign*.06*scale, 1.32*scale, .083*scale]]) {
+        assert.deepEqual(rounded(...xyz), rest(...xyz), "keep socket, seam and torso fixed");
+      }
+    }
     const front = mapFor({ pectoralFlow: 100 });
     const reverse = mapFor({ pectoralFlow: -100 });
     for (const sign of [-1, 1]) {

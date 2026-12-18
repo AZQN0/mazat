@@ -56,6 +56,7 @@ export function qazmonProportions(model, values = {}, gender = "Male", settings)
 // A preview can reuse its rest landmarks while dragging a slider.
 export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
   const { values, sculpt: shape } = agedBody(saved, sculptSettings(gender, settings).values);
+  const shoulderRoundness = (values.shoulderRoundness ?? 0) / 100;
   const pectoralFlow = (values.pectoralFlow ?? 0) / 100;
   const shoulderFlow = (values.shoulderFlow ?? 0) / 100;
   const thighFlow = (values.thighFlow ?? 0) / 100;
@@ -367,6 +368,19 @@ export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
       X += balance * a * (.028 * bell(h,1.090,.068) - .014 * bell(h,1.22,.045)) *
         smooth(h,.85,1.0) * (1 - smooth(h,1.24,1.31));
       Z += balance * (calf * (shin - hollow) + hip * (trunk + fold - thigh));
+    }
+    // Ease the upper deltoid into the arm. Keep the sleeve tangent
+    // continuous over the socket, including when the arm rotates down.
+    if (shoulderRoundness && h > 1.394 && h < 1.515 && a < shoulder + .19) {
+      const u = a - shoulder;
+      const band = shoulderRoundness * smooth(a,.03,.056) * (1 - smooth(u,.143,.19))
+        * (1 - smooth(h,1.50,1.515));
+      const cap = -.004 * bell(a,.062,.015) - .0016 * bell(u,-.056,.027)
+        + .0015 * bell(u,-.01,.024) - .0014 * bell(u,.028,.026)
+        + .0007 * bell(u,.06,.016) - .0009 * bell(u,.09,.023) + .002 * bell(u,.13,.027);
+      Y += band * cap * smooth(h,1.428,1.456);
+      const shell = band * bell(u,.031,.064) * bell(h,1.432,.032);
+      Z += shell * .007 * smooth(d,-.019,.022) * smooth(h,1.394,1.414);
     }
     // Carry the upper chest out to the anterior deltoid. The lower
     // edge turns up at the axilla before the shoulder cap takes over.
