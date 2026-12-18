@@ -115,6 +115,9 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
   const support = .12 * load + .10 * root;
   const heavy = Math.max(0, girth);
   const bearing = Math.max(0, heavy - pelvis) * heavy;
+  const thorax = (values.thoraxDepth ?? 0) / 100;
+  const lumbarFill = (values.lumbarFill ?? 0) / 100;
+  const seatHeight = (values.seatHeight ?? 0) / 100;
   const incline = (values.shoulderSlope ?? 0) / 100;
   const slope = .026 + .018 * incline;
   const stance = 1.02 + .185 * pelvis + .075 * thigh + .04 * calf + .134 * bearing;
@@ -152,6 +155,15 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
     .69 * ham + .465 * seat, 1.087 * seat,
     .54 * seat + .51 * lumbar, lumbar * .89, .089, .11,
   ];
+
+  function shoulderRelief(a,h,depth,span) {
+    const cap = bell(a, shoulder, .058) - .38 * bell(a, shoulder * .55, .045);
+    return depth * smooth(h,1.31,1.415) * .022 * cap +
+      .011 * thorax * bell(a, shoulder, .069) * bell(h, 1.355, .064)
+      * smooth(h,1.14,1.28) * (1 - smooth(h,1.40,1.48)) * span;
+  }
+  const socketSpan = 1 - smooth(shoulder, shoulder - .065, shoulder + .145);
+  const socketRise = shoulderRelief(shoulder,1.428,thorax * socketSpan,socketSpan);
 
   function body(x, y, z, skin = false) {
     const h = y / scale, a = Math.abs(x) / scale, d = z / scale;
@@ -276,6 +288,28 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
         Z = mix(Z, d * contour(profile,h) / depth, .91 * rear * blend);
       }
     }
+    // In profile the shoulder blades sit behind the ribs. Distribute
+    // depth asymmetrically and let it taper into the neck and deltoid.
+    if (thorax && h > 1.14 && h < 1.51 && a < shoulder + .145) {
+      const chest = smooth(h,1.17,1.415) * (1 - smooth(h,1.465,1.51));
+      const span = 1 - smooth(a, shoulder - .065, shoulder + .145);
+      const depth = thorax * chest * span;
+      Z += depth * (.016 * smooth(d,-.04,.075) - .045 * smooth(-d,-.022,.095));
+      // Round the cap while retaining the hollow beside the clavicle.
+      Y += shoulderRelief(a,h,depth,span);
+    }
+    // Move the rear contour independently of the abdominal wall.
+    // Scale around the midline so narrow builds retain positive depth.
+    if (lumbarFill && h > .96 && h < 1.40) {
+      const waist = smooth(h,.96,1.195) * (1 - smooth(h,1.195,1.40));
+      Z += Z * .31 * lumbarFill * waist * smooth(-Z,0,.048);
+    }
+    if (seatHeight && h > .58 && h < 1.23) {
+      const band = smooth(h,.58,.77) * (1 - smooth(h,1.09,1.23));
+      const shift = .125 * bell(h,1.052,.058) - .27 * bell(h,.914,.072)
+        - .163 * bell(h,.79,.095);
+      Z += Z * seatHeight * band * shift * smooth(-Z,0,.055);
+    }
     const point = [sign * X * scale, Y * scale, Z * scale];
     const blend = skin ? smooth(h, 1.48, 1.535) : 0;
     if (!blend) return point;
@@ -309,7 +343,8 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
   // the deltoid weights. Align its pivot without moving the entire arm.
   function upperArm(point) {
     point[0] += Math.sign(point[0]) * scale * ((male ? .009 : .029) + .008 * load + .006 * Math.max(0, incline));
-    point[1] -= scale * ((male ? .014 : .023) + .009 * load + .008 * Math.max(0, incline));
+    point[1] -= scale * ((male ? .014 : .023) + .009 * load + .008 * Math.max(0, incline)
+      + socketRise);
   }
   return { head, body, upperArm, headScale, bodyScale: 1.05 + .14 * build, normal };
 }

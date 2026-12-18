@@ -31,11 +31,16 @@ In **Body → Proportions**, adjust the overall silhouette before choosing the f
 | Body width | `bodyWidth` | Broadens the trunk and moves the arms outward |
 | Abdomen volume | `midsection` | Adds width and forward depth around the waist |
 | Shoulder slope | `shoulderSlope` | Lowers the shoulder socket and arm together, keeping the neck fixed |
+| Thorax depth | `thoraxDepth` | Adds depth around the shoulder blades and upper chest, blending into the deltoid |
+| Lumbar fullness | `lumbarFill` | Fills the lower back without expanding the abdomen |
+| Glute height | `seatHeight` | Moves the fullest part of the rear contour up or down along the thigh |
 | Upper thigh fullness | `upperThigh` | Adds volume across the outer hip, gluteal fold and upper thigh |
 | Leg length | `legLength` | Raises the pelvis while keeping the feet in place |
 | Arm length | `armLength` | Extends the reach up to the wrist |
 | Hand size | `handSize` | Enlarges the hands from the wrist |
 | Foot size | `footSize` | Scales each foot and blends into the ankle |
+
+The three profile controls default to zero, so existing projects retain their profile. Check the angles from both sides with the arms extended. Adjust thorax depth first, then lumbar fullness and glute height. Compare the upper back, waist and seat against the same vertical line. Keep the camera and pose fixed when comparing shapes.
 
 Use a front view to check span and a side view to check depth. Measure the same landmarks and pose before comparing variants. Hats and thick soles change the visible height. Review the collar, cuffs and trouser legs after large changes.
 

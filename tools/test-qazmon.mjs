@@ -142,8 +142,30 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     const mapFor = (values) => qazmonProportions(source, values, gender, { preset: "Athletic" }).body;
     const neutral = mapFor({});
     const slope = mapFor({ shoulderSlope: 100 });
+    const depth = mapFor({ thoraxDepth: 100 });
+    const fill = mapFor({ lumbarFill: 100 });
+    const lift = mapFor({ seatHeight: 100 });
+    // Raising the shoulder cap must not drag the rotation pivot up with it.
+    const socket = thoraxDepth => {
+      const field = qazmonProportions(source, { thoraxDepth }, gender);
+      const pivot = field.body(...arm.toArray());
+      field.upperArm(pivot);
+      return pivot;
+    };
+    assert.ok(Math.abs(socket(100)[1] - socket(0)[1]) < .004 * scale);
     const haunch = mapFor({ upperThigh: 100 });
     const at = (field, x, y, z = 0) => field(x*scale, y*scale, z*scale, true);
+    // Each sagittal control should move its own landmark and leave the
+    // neck, hands and feet fixed. Check both bases in the same rig frame.
+    for (const control of [depth, fill, lift]) {
+      for (const [x,y,z] of [[.04,1.52,0],[.68,1.43,-.03],[.08,.06,0]])
+        assert.deepEqual(at(control,x,y,z), at(neutral,x,y,z));
+    }
+    const change = (f,y) => at(f,.08,y,-.09)[2] - at(neutral,.08,y,-.09)[2];
+    assert.ok(change(depth,1.40) < -.022 * scale);
+    assert.ok(at(depth,.065,1.39,.08)[2] > at(neutral,.065,1.39,.08)[2]);
+    assert.ok(change(fill,1.19) < -.01 * scale);
+    assert.ok(change(lift,.90) > .01 * scale && change(lift,1.06) < 0);
     assert.ok(at(slope, .22, 1.43)[1] < at(neutral, .22, 1.43)[1] - .01);
     assert.deepEqual(at(slope, 0, 1.47), at(neutral, 0, 1.47));
     for (const level of [.80, .89, .97]) {
@@ -153,7 +175,7 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     assert.deepEqual(at(haunch, .12, .17), at(neutral, .12, .17));
     for (const n of [-100, -50, 0, 50, 100]) {
       const map = qazmonProportions(source, {
-        shoulderSlope: n, upperThigh: n, footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
+        thoraxDepth: n, lumbarFill: -n, seatHeight: n, shoulderSlope: n, upperThigh: n, footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
       }, gender, { preset: "Athletic", values: { thighs: n, calves: -n, arms: n } });
       const u = scale;
       // Preserve the order of horizontal rings, especially above the ankle.
