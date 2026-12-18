@@ -180,7 +180,7 @@ export function resculpt(model, source, body, settings) {
 
 // Resolve the rig's T-pose, including the clavicles' original rotations.
 // The skin, attachments and every inverse bind must see the same joint move.
-function frame(model) {
+export function frame(model) {
   const { doc } = model;
   const bones = doc.extensions.VRMC_vrm.humanoid.humanBones;
   const world = [],

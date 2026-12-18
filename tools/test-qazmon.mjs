@@ -107,6 +107,34 @@ test("Qazmon ratios independently adjust a rig", async () => {
   assert.deepEqual(adjusted("legLength").body(.1,0,0), raw.body(.1,0,0));
 });
 
+for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
+  test("Qazmon keeps shins, knees and arms continuous across the slider range on " + base, async () => {
+    const p = sculptStarter(base);
+    const source = readAvatar(await compose(p, lib, load));
+    for (const n of [-100, -50, 0, 50, 100]) {
+      const map = qazmonProportions(source, {
+        footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
+      }, gender, { preset: "Athletic", values: { thighs: n, calves: -n, arms: n } });
+      const u = gender === "Male" ? 1 : .86;
+      // Preserve the order of horizontal rings, especially above the ankle.
+      for (let j = 8; j < 132; j++) {
+        const y = j * .01 * u;
+        const height = t => map.body(.1 * u, t, 0, true)[1];
+        assert.ok(height(y + .01 * u) - height(y) > .005 * u, "compressed ring at " + j + " / " + n);
+      }
+      // Check the back-to-front ordering at the small of the back.
+      for (let j = 95; j <= 125; j += 3) {
+        const depth = z => map.body(.105 * u, j * .01 * u, z * u, true)[2];
+        for (let k = -10; k < 10; k++)
+          assert.ok(depth((k + 1) / 100) - depth(k / 100) > .001 * u);
+      }
+      // A horizontal forearm cannot shear apart as the rib cage widens.
+      const arm = y => map.body(.42 * u, y * u, 0)[0];
+      assert.ok(Math.abs(arm(1.39) - arm(1.46)) < .003 * u, "forearm shear at " + n);
+    }
+  });
+}
+
 test("the Three.js preview adds soft reflections to leather and leaves eyes alone", () => {
   const mat = name => ({ isMToonMaterial: true, name, onBeforeCompile() {}, customProgramCacheKey: () => "base" });
   const boot = mat("Shoes · Boots _CLOTH"), eye = mat("EyeIris");

@@ -17,7 +17,9 @@ Run `node tools/create.mjs exports/example.json field-study` to write the projec
 
 ## Geometry
 
-The deformation in [qazmon.js](../src/qazmon.js) uses the skull cap and iris positions as anchors. It lowers the pelvis and shoulders, adjusts the limbs and widens each foot around the ankle. The same mapping moves the joints, clothing and facial expression endpoints. Each normal follows the local surface deformation. The shape works with both fitted starters and the existing physique controls.
+The Qazmon build combines physique and proportion controls in one deformation. Old projects retain their saved numbers and render with the revised body shape. Reopen an archived VRM to see the previous baked result.
+
+The field in [qazmon.js](../src/qazmon.js) uses the rest shoulder line, wrists, elbows and hips. The torso curves use half-width samples from the two library bases. Recalibrate those samples when replacing a base mesh. The knee blends the neighbouring volumes, and the ankle and forearm use their own joint axes. The same mapping moves the joints, skin, clothing and facial expression endpoints. Each normal follows the local surface deformation.
 
 ### Proportions
 

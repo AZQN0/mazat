@@ -657,13 +657,15 @@ export async function compose(p, lib, load, beforeSculpt) {
     shape(model, shared);
     fitDrape(model, true);
     if (p.build === "Sculpt") beforeSculpt?.(model);
-    sculpt(model, findModel(p.base).body, p.sculpt);
+    const gender = findModel(p.base).body;
+    if (p.build === "Qazmon") {
+      applyProportions(model, qazmonProportions(model, p.values, gender, p.sculpt), p.build);
+    } else sculpt(model, gender, p.sculpt);
   } else {
     shape(model, p.values);
     if (p.wear?.Bottoms) fitDrape(model, false);
   }
   if (p.build === "Chibi") chibi(model, p.values);
-  if (p.build === "Qazmon") applyProportions(model, qazmonProportions(model, p.values), p.build);
   weld?.();
   // Chibi uses the cap as a head landmark. Drop it only after reshaping.
   if (!imported && p.locks?.AllHair === bald) {
