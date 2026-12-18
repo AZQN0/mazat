@@ -115,6 +115,10 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
   const support = .12 * load + .10 * root;
   const heavy = Math.max(0, girth);
   const bearing = Math.max(0, heavy - pelvis) * heavy;
+  const chestHeight = (values.chestHeight ?? 0) / 100;
+  const hipContour = (values.hipContour ?? 0) / 100;
+  const chestMask = (a,h,d) => smooth(d,.001,.077) * (1 - smooth(a,.096,.18)) *
+    smooth(h,1.10,1.253) * (1 - smooth(h,1.277,1.466));
   const thorax = (values.thoraxDepth ?? 0) / 100;
   const lumbarFill = (values.lumbarFill ?? 0) / 100;
   const seatHeight = (values.seatHeight ?? 0) / 100;
@@ -298,6 +302,13 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       // Round the cap while retaining the hollow beside the clavicle.
       Y += shoulderRelief(a,h,depth,span);
     }
+    // Carry the lower chest and its crease together, fading out before
+    // the arm socket. The opposite side of the rib cage stays fixed.
+    if (chestHeight && h > 1.10 && h < 1.466) {
+      const rise = chestHeight * chestMask(a,h,d);
+      Y += (.048 + .010 * smooth(a,.06,.12)) * rise;
+      Z += rise * (.003 * bell(h,1.295,.055) - .003 * bell(h,1.231,.04));
+    }
     // Move the rear contour independently of the abdominal wall.
     // Scale around the midline so narrow builds retain positive depth.
     if (lumbarFill && h > .96 && h < 1.40) {
@@ -309,6 +320,23 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       const shift = .125 * bell(h,1.052,.058) - .27 * bell(h,.914,.072)
         - .163 * bell(h,.79,.095);
       Z += Z * seatHeight * band * shift * smooth(-Z,0,.055);
+    }
+    if (hipContour && h > .60 && h < 1.21) {
+      // Carry width up to the iliac crest and soften the flare at the
+      // top of the leg. The inner leg follows a separate, shorter arc.
+      const band = hipContour * smooth(h,.60,.77) * (1 - smooth(h,1.10,1.21));
+      const outer = smooth(a,.049,.147);
+      // A narrow thigh has less room to expand the gap before the
+      // lateral falloff folds back. Reduce only the outward travel.
+      const inner = a * (1 - smooth(a,.019,.066)) * (hipContour < 0 ? .50 : 1);
+      X += band * (outer * (.009 * bell(h,1.067,.07) - .009 * bell(h,.911,.10))
+        - .52 * inner * bell(h,.877,.122));
+      // Round the posterior plane above the hamstring and relax it
+      // below. Stagger the transition between the middle and outer leg.
+      const arc = h - .025 * outer;
+      const rear = smooth(-d,.005,.075) * bell(a,.067,.067);
+      Z += band * rear * (.008 * bell(arc,.917,.036) - .007 * bell(arc,.991,.048));
+      Y -= band * .014 * (1 - smooth(a,.02,.114)) * bell(h,.943,.088);
     }
     const point = [sign * X * scale, Y * scale, Z * scale];
     const blend = skin ? smooth(h, 1.48, 1.535) : 0;
@@ -330,6 +358,15 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       matrix.elements[k + 6] = (dz[k] - point[k]) / h;
     }
     n.fromArray(buffer, i).applyMatrix3(matrix.invert().transpose()).normalize();
+    if (warp === body && detail && chestHeight > 0) {
+      // Relax the stock hard crease in the lifted portion of the chest.
+      const w = chestHeight * chestMask(Math.abs(x)/scale,y/scale,z/scale);
+      const soft = w * (1 - smooth(Math.abs(x)/scale,.112,.154));
+      const side = smooth(Math.abs(x)/scale,.07,.155);
+      n.x = mix(n.x, (2 + 3 * side) * x/scale, .86 * soft);
+      n.y = mix(n.y, .16 * (y/scale - 1.295) / .062, .90 * soft);
+      n.z = mix(n.z, 1 - .26 * side, .86 * soft);
+    }
     if (warp === head && detail) {
       // Keep the philtrum and lip seam from casting a heavy band below the nose.
       const soft = bell((y - eyeY) / unit, -0.067, 0.035) *

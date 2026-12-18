@@ -23,7 +23,7 @@ The field in [qazmon.js](../src/qazmon.js) uses the rest shoulder line, wrists, 
 
 ### Proportions
 
-In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. The nine sliders live in the project’s `values` object and accept numbers from -100 to 100. A missing value is equivalent to zero. Existing projects keep their saved slider values. Changing the physique preset preserves these ratios.
+In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. The fourteen sliders live in the project’s `values` object and accept numbers from -100 to 100. A missing value is equivalent to zero. Existing projects keep their saved slider values. Changing the physique preset preserves these ratios.
 
 | Slider | Project key | Increasing the value |
 | --- | --- | --- |
@@ -31,6 +31,8 @@ In **Body → Proportions**, adjust the overall silhouette before choosing the f
 | Body width | `bodyWidth` | Broadens the trunk and moves the arms outward |
 | Abdomen volume | `midsection` | Adds width and forward depth around the waist |
 | Shoulder slope | `shoulderSlope` | Lowers the shoulder socket and arm together, keeping the neck fixed |
+| Chest height | `chestHeight` | Lifts the lower chest and softens its crease while preserving the arm pivot |
+| Hip contour | `hipContour` | Carries width toward the high hip, with a rounder transition into the thigh |
 | Thorax depth | `thoraxDepth` | Adds depth around the shoulder blades and upper chest, blending into the deltoid |
 | Lumbar fullness | `lumbarFill` | Fills the lower back without expanding the abdomen |
 | Glute height | `seatHeight` | Moves the fullest part of the rear contour up or down along the thigh |

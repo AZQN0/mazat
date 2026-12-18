@@ -82,6 +82,8 @@ export const qazmonControls = {
   headSize: "Head size",
   bodyWidth: "Body width",
   shoulderSlope: "Shoulder slope",
+  chestHeight: "Chest height",
+  hipContour: "Hip contour",
   thoraxDepth: "Thorax depth",
   lumbarFill: "Lumbar fullness",
   seatHeight: "Glute height",

@@ -157,7 +157,18 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     const at = (field, x, y, z = 0) => field(x*scale, y*scale, z*scale, true);
     // Each sagittal control should move its own landmark and leave the
     // neck, hands and feet fixed. Check both bases in the same rig frame.
-    for (const control of [depth, fill, lift]) {
+    const chest = mapFor({ chestHeight: 100 });
+    const hips = mapFor({ hipContour: 100 });
+    assert.ok(at(chest,.07,1.26,.085)[1] > at(neutral,.07,1.26,.085)[1] + .039 * scale);
+    assert.deepEqual(at(chest,.07,1.26,-.06),at(neutral,.07,1.26,-.06));
+    assert.deepEqual(at(chest,.24,1.39,.05),at(neutral,.24,1.39,.05));
+    assert.ok(at(hips,.13,1.07)[0] > at(neutral,.13,1.07)[0]);
+    assert.ok(at(hips,.02,.87)[0] < at(neutral,.02,.87)[0]);
+    assert.ok(changeAtHip(.98) < 0 && changeAtHip(.918) > 0);
+    function changeAtHip(h) {
+      return at(hips,.074,h,-.08)[2] - at(neutral,.074,h,-.08)[2];
+    }
+    for (const control of [depth, fill, lift, chest, hips]) {
       for (const [x,y,z] of [[.04,1.52,0],[.68,1.43,-.03],[.08,.06,0]])
         assert.deepEqual(at(control,x,y,z), at(neutral,x,y,z));
     }
@@ -175,7 +186,7 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     assert.deepEqual(at(haunch, .12, .17), at(neutral, .12, .17));
     for (const n of [-100, -50, 0, 50, 100]) {
       const map = qazmonProportions(source, {
-        thoraxDepth: n, lumbarFill: -n, seatHeight: n, shoulderSlope: n, upperThigh: n, footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
+        chestHeight: n, hipContour: n, thoraxDepth: n, lumbarFill: -n, seatHeight: n, shoulderSlope: n, upperThigh: n, footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
       }, gender, { preset: "Athletic", values: { thighs: n, calves: -n, arms: n } });
       const u = scale;
       // Preserve the order of horizontal rings, especially above the ankle.
@@ -183,6 +194,12 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
         const y = j * .01 * u;
         const height = t => map.body(.1 * u, t, 0, true)[1];
         assert.ok(height(y + .01 * u) - height(y) > .005 * u, "compressed ring at " + j + " / " + n);
+      }
+      // Keep neighbouring vertices in order along the inner thigh.
+      for (const h of [.775, .82, .88, .93]) {
+        const x = t => map.body(t * u, h * u, .059 * u, true)[0];
+        for (let k = 0; k < 75; k++)
+          assert.ok(x((k+1)/1000) > x(k/1000), "reversed thigh at " + k + " / " + n);
       }
       // Check the back-to-front ordering at the small of the back.
       for (let j = 95; j <= 125; j += 3) {
