@@ -10,7 +10,7 @@ Create a rigged Chibi, Anime or PS2 character for a game or animation. Try a dif
 
 https://github.com/user-attachments/assets/0e4baf39-dd09-4fde-a6f9-b5fcadf5feb3
 
-[Download the widescreen trailer](https://github.com/maravillalabs/mazat/releases/download/showcase-2026/Mazat-Launch-Trailer.mp4) · 52 seconds · 1080p · 60 fps · 91 MB
+[Download the widescreen trailer](https://github.com/maravillalabs/mazat/releases/download/showcase-2026/Mazat-Launch-Trailer.mp4?download=1) · 52 seconds · 1080p · 60 fps · 91 MB
 
 ## Try it in two minutes
 
