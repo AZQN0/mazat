@@ -39,7 +39,9 @@ In **Body → Proportions**, adjust the overall silhouette before choosing the f
 
 Use a front view to check span and a side view to check depth. Measure the same landmarks and pose before comparing variants. Hats and thick soles change the visible height. Review the collar, cuffs and trouser legs after large changes.
 
-For a broad build, compare both a T-pose and a relaxed pose. Check the armpit clearance and shoulder contour as the arm rotates. Adjust the width of the pelvis first, then upper thigh fullness and seat projection in profile. The controls share volume across the pelvis and thigh so leg length can be tuned separately. The arm pivot is offset within the deltoid. Fully adducted arms can still intersect the torso.
+For a broad build, compare both a T-pose and a relaxed pose. Check the armpit clearance and shoulder contour as the arm rotates. Adjust the width of the pelvis first, then upper thigh fullness and seat projection in profile. The thigh, glutes and lower back share a smooth depth curve. The hip and thigh pick up some of the abdominal volume when a large midsection is paired with narrow hips. The upper arm and shoulder adapt to rib cage width and shoulder slope. This softens the effect of opposing controls near their limits without changing the saved values. Fully adducted arms can still intersect the torso.
+
+To check the limits on a library starter, set body width, midsection, upper arms, shoulder slope and glutes to +100. Set shoulder width, hips, upper thigh fullness and thighs to −100. Inspect the shoulder arc with the arm lowered and the back of the thigh in profile. Reverse the settings and check that the waist still joins the pelvis smoothly.
 
 ## Materials
 

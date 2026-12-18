@@ -9,18 +9,39 @@ function smooth(x, start, end) {
 }
 
 // Rest half-widths of the two library meshes, in shoulder-normalised mm.
-// Samples run from 0.84 to 1.36 in 0.04 steps. Cubic interpolation avoids
+// Samples run from 0.84 to 1.36 in 0.02 steps. Cubic interpolation avoids
 // reproducing an exaggerated waist when multiplying the original taper.
 const torsoWidths = {
-  Female: [179,183,184,179,169,157,141,123,106,102,110,121,131,140],
-  Male: [153,155,154,152,148,140,132,124,118,113,121,136,155,179],
+  Female: [179,182,183,184,184,182,179,175,169,163,157,151,141,131,123,114,106,102,102,104,110,115,121,129,131,133,140],
+  Male: [153,154,155,155,154,154,152,150,148,144,140,136,132,128,124,122,118,113,113,116,121,128,136,145,155,164,179],
 };
 
-function restWidth(samples, height) {
-  const x = Math.max(1, Math.min(11.99999, (height - .84) / .04));
+// Posterior silhouette in the same frame, every 20 mm from 0.56 to 1.26.
+// Compensate for the short, steep fold in the two source meshes.
+const rearDepth = {
+  Male: [78,73,69,67,63,61,63,65,68,70,72,74,77,79,80,82,82,81,80,82,87,90,92,93,90,85,80,72,66,62,60,57,58,60,64,69],
+  Female: [73,70,69,68,67,69,72,75,77,79,82,85,87,89,91,91,91,90,91,98,103,107,109,107,102,91,75,59,49,40,32,29,31,35,41,49],
+};
+
+function restRadius(samples, height, start) {
+  const x = Math.max(1, Math.min(samples.length - 2.00001, (height - start) / .02));
   const i = Math.floor(x), t = x - i;
   const a = samples[i - 1], b = samples[i], c = samples[i + 1], d = samples[i + 2];
   return .001 * (b + .5 * t * (c - a + t * (2*a - 5*b + 4*c - d + t * (3*(b-c) + d-a))));
+}
+
+// Uniform cubic B-spline, with control points every 10 cm starting at .5.
+// Shared derivatives keep the seat and thigh tangent as either one grows.
+function contour(points, h) {
+  const u = h * 10 - 5, i = Math.floor(u), t = u - i;
+  const s = 1 - t;
+  return (s**3 * points[i-1] + (4 - 6*t*t + 3*t**3) * points[i]
+    + (4 - 6*s*s + 3*s**3) * points[i+1] + t**3 * points[i+2]) / 6;
+}
+
+// A soft lower bound keeps both controls responsive at the crossover.
+function atLeast(value, floor, ease) {
+  return (value + floor + Math.hypot(value - floor, ease)) * .5;
 }
 
 // Limb anchors come from the bind pose, independent of hair and head size.
@@ -92,21 +113,45 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
   const load = Math.max(0, .45 * build + .36 * girth + .19 * pelvis);
   const root = (values.upperThigh ?? 0) / 100;
   const support = .12 * load + .10 * root;
-  const slope = .026 + .018 * (values.shoulderSlope ?? 0) / 100;
-  const stance = 1.02 + .185 * pelvis + .075 * thigh + .04 * calf;
+  const heavy = Math.max(0, girth);
+  const bearing = Math.max(0, heavy - pelvis) * heavy;
+  const incline = (values.shoulderSlope ?? 0) / 100;
+  const slope = .026 + .018 * incline;
+  const stance = 1.02 + .185 * pelvis + .075 * thigh + .04 * calf + .134 * bearing;
   const spread = limit(.69 * v("frame") + .64 * wide + .18 * v("delts"));
-  const armShift = (male ? .003 : .019) + .051 * spread + .021 * build + .014 * load;
   const upper = limit(.74 * v("arms") + .36 * wide + .15 * v("delts"));
-  const lower = limit(.7 * v("forearms") + .25 * upper + .25 * wide);
+  const lower = limit(.58 * v("forearms") + .43 * upper + .25 * wide);
+  const width = .051 * spread + .021 * build + .014 * load;
+  // Opposing frame and abdomen settings still need room for the arm.
+  const clearance = atLeast(.032 * build + .028 * girth + .022 * upper - .012,
+    .056 * heavy + .009 * upper - .020, .011);
+  const armShift = (male ? .003 : .019) + atLeast(width, clearance, .014);
   const delts = limit(.58 * v("delts") + .36 * upper + .22 * wide);
   const handScale = 1.16 + .22 * palm + .085 * lower;
   const armScale = (male ? 1.04 : 1.115) + .155 * reach;
   const pelvisDrop = (male ? .083 : .063) - .076 * long - .018 * load;
-  const hipWidth = (male ? 1.065 : .856) + .185 * pelvis + .065 * thigh + (male ? .095 : .02) * girth;
-  const waistWidth = (male ? 1.06 : 1.20) + .24 * build + (male ? .58 : .39) * girth + .095 * v("waist");
+  const frameWidth = (male ? 1.065 : .856) + .185 * pelvis + .065 * thigh + (male ? .095 : .02) * girth;
+  const core = (male ? 1.06 : 1.20) + .24 * build + (male ? .58 : .39) * girth + .095 * v("waist");
+  const waistWidth = atLeast(core, (male ? .79 : .99) * frameWidth, .065);
+  const hipWidth = atLeast(frameWidth,
+    (.955 * ((male ? .116 : .105) * waistWidth + .024 * heavy) - .078 * support) /
+      (male ? .154 : .184), .046);
   const ribWidth = (male ? 1.005 : 1.13) + .22 * build + (male ? .20 : .11) * girth +
     .07 * v("ribs") + .044 * v("back") + .04 * v("chest");
   const neckWidth = 1.04 + .24 * v("neck") + .095 * build;
+
+  // Depth from the knee through the hamstrings, seat and lower back.
+  // Limit flattening when a large thigh meets a low seat setting.
+  const quad = (male ? 1.085 : .978) + .215 * thigh + .085 * load + .142 * bearing;
+  const ham = .077 * quad + .012 * support;
+  const seat = atLeast((male ? .111 : .121) + .016 * pelvis + .034 * load +
+    .065 * support + .026 * v("seat"), ham + .026, .012);
+  const lumbar = (male ? .061 : .072) + .013 * build + .012 * heavy + .011 * v("back");
+  const profile = [
+    .088, .069 * quad, ham * .84, ham * 1.17,
+    .69 * ham + .465 * seat, 1.087 * seat,
+    .54 * seat + .51 * lumbar, lumbar * .89, .089, .11,
+  ];
 
   function body(x, y, z, skin = false) {
     const h = y / scale, a = Math.abs(x) / scale, d = z / scale;
@@ -121,11 +166,10 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
     if (h < 1.04) {
       // The knee follows both adjacent segments. Expand each calf about
       // its own centre rather than inflating the gap between the legs.
-      const knee = 1.074 + .236 * legWidth + .084 * load;
-      const shin = (male ? 1.04 : 1.14) + .235 * calf + .095 * load;
+      const knee = 1.074 + .236 * legWidth + .084 * load + .060 * bearing;
+      const shin = (male ? 1.04 : 1.14) + .235 * calf + .095 * load + .043 * bearing;
       const boot = 1.18 + .16 * shoe;
       const cuff = 1.105 + .18 * legWidth + .09 * shoe + .09 * load;
-      const quad = (male ? 1.085 : .978) + .215 * thigh + .085 * load;
       const leg = mix(mix(mix(boot, cuff, smooth(h,.075,.22)), shin, smooth(h,.19,.41)),
         knee, smooth(h,.43,.603));
       const radius = mix(leg, quad, smooth(h,.58,.815));
@@ -140,18 +184,18 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
     }
     if (h > .89) {
       // Smoothly transfer the waistband into the rib cage and clavicles.
-      const lumbar = smooth(h, male ? .925 : .958, male ? 1.18 : 1.17);
+      const waistBlend = smooth(h, male ? .925 : .958, male ? 1.18 : 1.17);
       const chest = smooth(h, 1.19, 1.37);
       const collar = smooth(h, 1.41, 1.515);
-      let trunk = mix(mix(hipWidth, waistWidth, lumbar), ribWidth, chest);
+      let trunk = mix(mix(hipWidth, waistWidth, waistBlend), ribWidth, chest);
       if (h < 1.32) {
         const pelvisWidth = (male ? .154 : .184) * hipWidth;
         const abdomen = (male ? .116 : .105) * waistWidth;
         const ribs = (male ? .160 : .137) * ribWidth;
         const target = mix(mix(pelvisWidth, abdomen, smooth(h,.914,1.185)), ribs,
-          smooth(h,1.169,1.367)) + .027 * Math.max(0, girth) * bell(h,1.123,.164);
+          smooth(h,1.169,1.367)) + .027 * heavy * bell(h,1.123,.164);
         const weight = smooth(h,.9,.98) * (1 - smooth(h,1.263,1.32));
-        trunk = mix(trunk, target / restWidth(torsoWidths[gender], h), weight);
+        trunk = mix(trunk, target / restRadius(torsoWidths[gender], h, .84), weight);
       }
       // Blend the rib cage into the deltoid before the armpit, so that
       // lowering the arm leaves space between the inner arm and the chest.
@@ -164,15 +208,15 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       const length = Math.max(0, a - shoulder);
       const fingers = Math.max(0, a - wrist);
       const armX = a + armShift + (length - fingers) * (armScale - 1) + fingers * (handScale - 1);
-      const underarm = bell(a, shoulder - .012, .051) * bell(h, 1.323, .071);
+      const underarm = smooth(a,0,.068) * bell(a, shoulder - .012, .051) * bell(h, 1.323, .071);
       const tx = mix(mix(ribX, clavicleX, axilla), armX, sleeve) -
         ((male ? .007 : .010) + .007 * load) * underarm;
       // Translate the socket and the distal arm together. A small crown
       // spans both sides of the shoulder joint in the rest pose.
       const socket = smooth(a, .035, shoulder + .045);
-      const crown = bell(a, shoulder + .008, .076) * smooth(h, 1.398, 1.469);
-      Y += .011 * bell(a, .055, .065) * smooth(h,1.35,1.49)
-        - slope * socket * axilla + (.009 + .005 * delts) * crown;
+      const crown = bell(a, shoulder + .030, .102) * smooth(h, 1.394, 1.467);
+      Y += .012 * bell(a, .057, .078) * smooth(h,1.35,1.49)
+        - slope * socket * axilla + (.020 + .004 * delts) * crown;
       const stomach = bell(h, 1.131, .184);
       // Scale depth around a rear pivot. A negative waist setting must
       // never pull the abdominal surface through the lumbar curve.
@@ -200,15 +244,16 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       if (a > shoulder - .042 && h > 1.225) {
         const b = (a - shoulder) / (elbow - shoulder);
         const f = (a - elbow) / (wrist - elbow);
-        const biceps = 1.15 + .40 * upper;
-        const forearm = 1.135 + .30 * lower;
-        const joint = 1.19 + .19 * upper + .16 * lower;
-        const muscle = mix(mix(1.13 + .36 * delts, biceps, smooth(b,.11,.5)), joint, smooth(b,.56,1));
+        const biceps = 1.18 + .33 * upper;
+        const forearm = 1.105 + .265 * lower;
+        const joint = 1.18 + .19 * upper + .13 * lower;
+        const muscle = mix(mix(1.115 + .265 * delts, biceps, smooth(b,.11,.5)), joint, smooth(b,.56,1));
         const radius = mix(mix(muscle, forearm, smooth(f,0,.33)), handScale, smooth(f,.52,1.01));
         const amount = smooth(a, shoulder - .042, shoulder + .048) * axilla;
         // Leave clearance under the deltoid at the arm's rotation centre.
         const inner = (1 - smooth(h, 1.367, 1.425)) * bell(b,.23,.39);
-        Y += amount * ((h - 1.422) * (radius - 1) + .006 * delts * bell(b,.078,.28)
+        Y += amount * ((h - 1.422) * (radius - 1) + .003 * delts * bell(b,.105,.32)
+          - .003 * bell(b,.315,.099) * smooth(h,1.42,1.46)
           + ((male ? .009 : .012) + .006 * load) * inner);
         Z = mix(Z, -.029 + (d + .029) * radius, amount);
       }
@@ -223,13 +268,13 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
       X += outer * (.155 * support * band + load *
         (.005 * bell(h,1.0,.102) - .009 * bell(h,.807,.108))) - .014 * load * adductor;
       Z += support * band * (.42 * d - .023 * rear);
-      // Fill the top of the hamstring below the gluteal fold rather
-      // than concentrating all of the extra depth at the hip joint.
-      Z -= rear * smooth(h,.54,.79) * (1 - smooth(h,1.05,1.24)) *
-        (.025 * v("seat") * bell(h,male ? 1.008 : .957,.15)
-          + load * (male
-            ? .035 * bell(h,1.027,.126) + .018 * bell(h,.89,.086)
-            : .016 * bell(h,.919,.137) + .014 * bell(h,.872,.069)));
+      if (rear && h > .60) {
+        // The minimum at the fold falls between the 20 mm samples.
+        const depth = restRadius(rearDepth[gender], h, .56)
+          - .0016 * bell(h, male ? .929 : .914, .009);
+        const blend = smooth(h,.60,.78) * (1 - smooth(h,1.10,1.24));
+        Z = mix(Z, d * contour(profile,h) / depth, .91 * rear * blend);
+      }
     }
     const point = [sign * X * scale, Y * scale, Z * scale];
     const blend = skin ? smooth(h, 1.48, 1.535) : 0;
@@ -263,8 +308,8 @@ export function qazmonField({ rig, cap, iris }, values, gender, settings) {
   // The socket on the narrower rest rig sits medial to the centre of
   // the deltoid weights. Align its pivot without moving the entire arm.
   function upperArm(point) {
-    point[0] += Math.sign(point[0]) * scale * ((male ? .003 : .022) + .005 * load);
-    point[1] -= scale * ((male ? .006 : .014) + .006 * load);
+    point[0] += Math.sign(point[0]) * scale * ((male ? .009 : .029) + .008 * load + .006 * Math.max(0, incline));
+    point[1] -= scale * ((male ? .014 : .023) + .009 * load + .008 * Math.max(0, incline));
   }
   return { head, body, upperArm, headScale, bodyScale: 1.05 + .14 * build, normal };
 }

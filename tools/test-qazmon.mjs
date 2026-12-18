@@ -1,3 +1,4 @@
+import { frame } from "../src/sculpt.js";
 import { qazmonProportions } from "../src/qazmon.js";
 import { applyMazatStyle } from "../src/integration/loader.mjs";
 import { test } from "node:test";
@@ -111,12 +112,38 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
   test("Qazmon keeps shins, knees and arms continuous across the slider range on " + base, async () => {
     const p = sculptStarter(base);
     const source = readAvatar(await compose(p, lib, load));
+    const { arm } = frame(source);
+    const scale = arm.y / 1.428;
+    // Profile extrema sampled at 2 cm intervals across the gluteal fold.
+    const rear = gender === "Male" ? [82,82,81,80,82,87,90,92] : [91,91,90,91,98,103,107,109];
+    for (const sign of [-1, 1]) {
+      const field = qazmonProportions(source, {
+        bodyWidth: 100, midsection: 100, upperThigh: sign*100, shoulderSlope: 100,
+      }, gender, { preset: "Slim", values: {
+        hips: sign*100, thighs: sign*100, seat: 100, frame: -100, arms: 100, delts: 100, waist: 100,
+      } });
+      const depth = rear.map((mm,i) =>
+        -field.body(.08*scale,(.86+.02*i)*scale,-.001*mm*scale)[2]/scale);
+      for (let i=1; i<depth.length-1; i++)
+        assert.ok(Math.abs(depth[i-1] - 2*depth[i] + depth[i+1]) < .0045, "abrupt change under seat");
+      const side = (x,h) => field.body(x*scale,h*scale,0)[0];
+      const hip = side(gender === "Male" ? .155 : .184, .90);
+      const waist = side(gender === "Male" ? .113 : .102, 1.18);
+      assert.ok(hip > .90 * waist, "unsupported abdomen");
+
+      // Sweep a point on the medial arm through 80 degrees towards the ribs.
+      const pivot = field.body(...arm.toArray());
+      field.upperArm(pivot);
+      const [x, y] = field.body(.35 * scale, 1.392 * scale, -.03 * scale);
+      const angle = 80 * Math.PI / 180;
+      const inside = pivot[0] + Math.cos(angle) * (x - pivot[0]) + Math.sin(angle) * (y - pivot[1]);
+      assert.ok(inside > side(gender === "Male" ? .128 : .115, 1.24), "arm inside ribs");
+    }
     const mapFor = (values) => qazmonProportions(source, values, gender, { preset: "Athletic" }).body;
     const neutral = mapFor({});
     const slope = mapFor({ shoulderSlope: 100 });
     const haunch = mapFor({ upperThigh: 100 });
-    const unit = gender === "Male" ? 1 : .86;
-    const at = (field, x, y, z = 0) => field(x*unit, y*unit, z*unit, true);
+    const at = (field, x, y, z = 0) => field(x*scale, y*scale, z*scale, true);
     assert.ok(at(slope, .22, 1.43)[1] < at(neutral, .22, 1.43)[1] - .01);
     assert.deepEqual(at(slope, 0, 1.47), at(neutral, 0, 1.47));
     for (const level of [.80, .89, .97]) {
@@ -128,7 +155,7 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
       const map = qazmonProportions(source, {
         shoulderSlope: n, upperThigh: n, footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
       }, gender, { preset: "Athletic", values: { thighs: n, calves: -n, arms: n } });
-      const u = gender === "Male" ? 1 : .86;
+      const u = scale;
       // Preserve the order of horizontal rings, especially above the ankle.
       for (let j = 8; j < 132; j++) {
         const y = j * .01 * u;
