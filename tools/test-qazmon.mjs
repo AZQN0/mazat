@@ -89,7 +89,7 @@ for (const base of ["Rimor", "Yvette-Proto"]) {
 test("Qazmon ratios independently adjust a rig", async () => {
   const p = { ...sculptStarter("Tio"), build: "Qazmon" };
   const neutral = readAvatar(await compose(p, lib, load));
-  const controls = { headSize: 50, legLength: 65, armLength: 50, handSize: 35, footSize: -80, bodyWidth: 42 };
+  const controls = { headSize: 50, legLength: 65, armLength: 50, handSize: 35, footSize: -80, bodyWidth: 42, shoulderSlope: 40, upperThigh: 60 };
   const variant = { ...p, values: { ...p.values, ...controls } };
   const m = readAvatar(await compose(variant, lib, load));
   assert.ok(checkBindPose(m) > checkBindPose(neutral) + 0.035);
@@ -111,9 +111,22 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
   test("Qazmon keeps shins, knees and arms continuous across the slider range on " + base, async () => {
     const p = sculptStarter(base);
     const source = readAvatar(await compose(p, lib, load));
+    const mapFor = (values) => qazmonProportions(source, values, gender, { preset: "Athletic" }).body;
+    const neutral = mapFor({});
+    const slope = mapFor({ shoulderSlope: 100 });
+    const haunch = mapFor({ upperThigh: 100 });
+    const unit = gender === "Male" ? 1 : .86;
+    const at = (field, x, y, z = 0) => field(x*unit, y*unit, z*unit, true);
+    assert.ok(at(slope, .22, 1.43)[1] < at(neutral, .22, 1.43)[1] - .01);
+    assert.deepEqual(at(slope, 0, 1.47), at(neutral, 0, 1.47));
+    for (const level of [.80, .89, .97]) {
+      assert.ok(at(haunch, .15, level)[0] > at(neutral, .15, level)[0]);
+      assert.ok(at(haunch, .08, level, -.08)[2] < at(neutral, .08, level, -.08)[2]);
+    }
+    assert.deepEqual(at(haunch, .12, .17), at(neutral, .12, .17));
     for (const n of [-100, -50, 0, 50, 100]) {
       const map = qazmonProportions(source, {
-        footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
+        shoulderSlope: n, upperThigh: n, footSize: n, legLength: -n, bodyWidth: n, armLength: -n, midsection: n, handSize: n,
       }, gender, { preset: "Athletic", values: { thighs: n, calves: -n, arms: n } });
       const u = gender === "Male" ? 1 : .86;
       // Preserve the order of horizontal rings, especially above the ankle.

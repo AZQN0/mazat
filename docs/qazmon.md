@@ -23,19 +23,23 @@ The field in [qazmon.js](../src/qazmon.js) uses the rest shoulder line, wrists, 
 
 ### Proportions
 
-In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. The seven sliders live in the project’s `values` object and accept numbers from -100 to 100. A missing value is equivalent to zero. Existing projects keep their original shape. Changing the physique preset preserves these ratios.
+In **Body → Proportions**, adjust the overall silhouette before choosing the final clothing. The nine sliders live in the project’s `values` object and accept numbers from -100 to 100. A missing value is equivalent to zero. Existing projects keep their saved slider values. Changing the physique preset preserves these ratios.
 
 | Slider | Project key | Increasing the value |
 | --- | --- | --- |
 | Head size | `headSize` | Enlarges the head and hair around a pivot below the eyes |
 | Body width | `bodyWidth` | Broadens the trunk and moves the arms outward |
 | Abdomen volume | `midsection` | Adds width and forward depth around the waist |
+| Shoulder slope | `shoulderSlope` | Lowers the shoulder socket and arm together, keeping the neck fixed |
+| Upper thigh fullness | `upperThigh` | Adds volume across the outer hip, gluteal fold and upper thigh |
 | Leg length | `legLength` | Raises the pelvis while keeping the feet in place |
 | Arm length | `armLength` | Extends the reach up to the wrist |
 | Hand size | `handSize` | Enlarges the hands from the wrist |
 | Foot size | `footSize` | Scales each foot and blends into the ankle |
 
 Use a front view to check span and a side view to check depth. Measure the same landmarks and pose before comparing variants. Hats and thick soles change the visible height. Review the collar, cuffs and trouser legs after large changes.
+
+For a broad build, compare both a T-pose and a relaxed pose. Check the armpit clearance and shoulder contour as the arm rotates. Adjust the width of the pelvis first, then upper thigh fullness and seat projection in profile. The controls share volume across the pelvis and thigh so leg length can be tuned separately. The arm pivot is offset within the deltoid. Fully adducted arms can still intersect the torso.
 
 ## Materials
 

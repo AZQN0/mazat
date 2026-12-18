@@ -81,6 +81,8 @@ export const irises = ["Yvette", "Rimor", "Ella", "Raya", "Samira", "Astrid"];
 export const qazmonControls = {
   headSize: "Head size",
   bodyWidth: "Body width",
+  shoulderSlope: "Shoulder slope",
+  upperThigh: "Upper thigh fullness",
   midsection: "Abdomen volume",
   legLength: "Leg length",
   armLength: "Arm length",

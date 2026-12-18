@@ -147,6 +147,8 @@ function retarget(model, map) {
           i === bones.leftEye?.node || i === bones.rightEye?.node,
         )
       : map.body(x, y, z);
+    if (map.upperArm && (i === bones.leftUpperArm.node || i === bones.rightUpperArm.node))
+      map.upperArm(next);
     world[i] = old.clone().setPosition(...next);
     for (const c of n.children ?? []) visit(c, old, head);
   }
