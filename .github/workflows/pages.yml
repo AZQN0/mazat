@@ -31,9 +31,11 @@ jobs:
         env:
           MAZAT_PAGES_SHA: ${{ github.sha }}
       - run: python3 tools/package_studio.py
+      - name: Generate redirects for the previous GitHub Pages address
+        run: node site/redirects.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site/dist
+          path: site/generated/redirects
       - name: Release the matching desktop editor
         if: github.repository == 'maravillalabs/mazat' && github.ref == 'refs/heads/main'
         working-directory: site/generated

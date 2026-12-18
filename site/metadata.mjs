@@ -1,9 +1,8 @@
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
-import { desktopURL } from "./release.js";
+import { desktopURL, siteURL as base } from "./release.js";
 import { guides } from "./guides.js";
 
 const root = "site/dist/";
-const base = "https://maravillalabs.github.io/mazat/";
 const photo = base + "mazat.jpg";
 const alt = "Mazat 3D Character Editor. Marigold carries sunflowers through a golden field.";
 const urls = [];
@@ -19,11 +18,12 @@ const details = {
   unreal: ["Import VRM into Unreal Engine", "Bring a Mazat character into Unreal Engine 5.5 with VRM4U. Compare the Studio skeletal mesh and MToon Lit materials."],
   godot: ["Import VRM into Godot", "Set up a Mazat integration kit for Godot, open the preview scene and verify your VRM character's rig, colors and materials."],
   web: ["Load VRM Characters in Three.js", "Use the Mazat loader with Three.js and three-vrm to render, light and update a rigged avatar in the browser."],
+  blender: ["Import a Mazat VRM into Blender", "Open an exported character with the VRM Add-on for Blender, preview its materials and check the rig."],
   inspiration: ["The Inspiration Behind Mazat", "How artists, open tools and game development communities inspired the creation of Mazat at Maravilla Labs."],
   license: ["License and Credits", "Read the Mazat software license, third-party notices, asset credits and terms for the included sample characters."],
 };
 const escape = s => s.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;");
-const org = {"@type":"Organization",name:"Maravilla Labs",url:"https://maravilla.fun/"};
+const org = {"@type":"Organization",name:"Maravilla Labs LLC",url:"https://maravilla.fun/"};
 function write(path, text) {
   mkdirSync(root + path.slice(0,path.lastIndexOf("/")+1), {recursive:true});
   writeFileSync(root + path, text);
@@ -67,14 +67,15 @@ const landing = readFileSync(root+"index.html","utf8")
   .replaceAll('href="#docs"', 'href="./docs/intro/"')
   .replace(/href="#docs\/(\w+)"/g,'href="./docs/$1/"');
 page(landing, "", "Mazat — Free 3D Anime Character Editor for Games",
-  "Edit rigged VRM characters in your browser or with an AI agent. Preview toon shading, try a playable demo and export avatars to your game engine.");
+  "Free forever and open source. Prototype faster with a rigged character. Edit it yourself or with your AI agent to save time and tokens.");
 page(readFileSync(root+"studio/index.html","utf8"), "studio/", "Mazat Studio — Browser VRM Editor",
   "Create Chibi, Anime and PS2 characters with 12 editable templates, hairstyles, clothing and motion previews. Save a project or export a rigged VRM.");
 const nav = Object.entries(guides).map(([id,[title]]) =>
   '<a href="./docs/'+id+'/">'+escape(title)+'</a>').join("");
 for (const [id,[heading,body]] of Object.entries(guides)) {
   const [title,desc] = details[id];
-  const content = body.replace(/href="#docs\/(\w+)"/g,'href="./docs/$1/"');
+  const content = body.replace('<pre id="legal"></pre>',
+    () => '<pre id="legal">'+escape(readFileSync("LICENSE","utf8"))+'</pre>').replace(/href="#docs\/(\w+)"/g,'href="./docs/$1/"');
   const html = landing.replace("<head>",'<head>\n    <base href="../../">')
     .replace("<body>",'<body class="docs" data-guide="'+id+'">')
     .replace('<div id="landing">','<div id="landing" hidden>')
@@ -88,5 +89,5 @@ for (const file of ["mazat.jpg","icon-32.png","icon-180.png","icon-512.png"])
   copyFileSync("site/social/"+file,root+file);
 write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
   urls.map(u=>'  <url><loc>'+u+'</loc></url>').join("\n")+'\n</urlset>\n');
-write("robots.txt","User-agent: *\nAllow: /mazat/\nSitemap: "+base+"sitemap.xml\n");
+write("robots.txt","User-agent: *\nAllow: /\nSitemap: "+base+"sitemap.xml\n");
 console.log("Prepared",urls.length,"canonical pages and social previews.");

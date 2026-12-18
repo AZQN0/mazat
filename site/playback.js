@@ -1,4 +1,4 @@
-// Hero and tile videos share visibility rules. The theater has its own controls.
+// Only the hero animates. Stop playback outside the viewport or behind a dialog.
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const connection = navigator.connection;
 const light = () => motion.matches || connection?.saveData;
@@ -9,20 +9,13 @@ const art = document.querySelector(".art");
 const picker = document.querySelector(".scene-picker");
 
 export function setupPlayback(scenes) {
-  const visible = new Set();
+  let visible = false;
   let index = 0, timer, stopped = false, blocked = false;
   const active = () => !document.hidden && !landing.hidden && !popup.open;
   const canMove = () => !light() && !stopped;
   const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const node = entry.target;
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.25 && node.isConnected)
-        visible.add(node);
-      else {
-        visible.delete(node);
-        if (node !== art) node.pause();
-      }
-    }
+    const entry = entries.at(-1);
+    visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
     sync();
   }, {threshold: 0.25});
 
@@ -80,7 +73,7 @@ export function setupPlayback(scenes) {
         clearTimeout(timer);
       };
       video.onended = () => {
-        if (video === art.lastElementChild && active() && visible.has(art)) advance();
+        if (video === art.lastElementChild && active() && visible) advance();
       };
       video.onerror = () => {
         if (video !== art.lastElementChild) return;
@@ -104,17 +97,9 @@ export function setupPlayback(scenes) {
     toggle.setAttribute("aria-label", toggle.title);
     toggle.classList.toggle("stopped", stopped);
     const playing = active() && canMove();
-    if (!playing || !visible.has(art)) art.lastElementChild.pause?.();
+    if (!playing || !visible) art.lastElementChild.pause?.();
     else if (blocked) timer = setTimeout(advance, 6000);
     else hero();
-    for (const video of visible) {
-      if (video === art) continue;
-      if (!playing) video.pause();
-      else if (video.paused && !video.error) {
-        if (!video.src) video.src = video.dataset.preview;
-        video.play().catch(() => {}); // The image remains visible on failure.
-      }
-    }
   }
   dots[0].setAttribute("aria-pressed", "true");
   observer.observe(art);
@@ -124,22 +109,4 @@ export function setupPlayback(scenes) {
   const changes = new MutationObserver(sync);
   changes.observe(popup, { attributes: true, attributeFilter: ["open"] });
   changes.observe(landing, { attributes: true, attributeFilter: ["hidden"] });
-
-  return function updateGallery(container) {
-    for (const video of container.querySelectorAll("video")) {
-      video.muted = true;
-      video.onplaying = () => video.classList.add("ready");
-      video.onerror = () => video.classList.remove("ready");
-      observer.observe(video);
-    }
-    return () => {
-      for (const video of container.querySelectorAll("video")) {
-        video.pause();
-        observer.unobserve(video);
-        visible.delete(video);
-        video.removeAttribute("src");
-        video.load();
-      }
-    };
-  };
 }

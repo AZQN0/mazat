@@ -11,7 +11,6 @@ import {
   Copy,
   Check,
   Maximize2,
-  Footprints,
   CheckCheck,
 } from "lucide";
 import harvest from "./generated/Harvest.webp";
@@ -21,9 +20,6 @@ import brands from "./generated/brands.json";
 import { desktopURL as archive } from "./release.js";
 import notices from "./generated/notices.txt?url";
 import license from "../LICENSE?raw";
-import editStill from "./media/editor.webp";
-import wearStill from "./media/wardrobe.webp";
-import park from "./media/canopy.webp";
 import { setupPlayback } from "./playback.js";
 import { guides } from "./guides.js";
 import { mountExamples } from "./guide-examples.js";
@@ -46,7 +42,6 @@ const refresh = () =>
       Check,
       CheckCheck,
       Maximize2,
-      Footprints,
     },
   });
 const brand = (name) =>
@@ -62,6 +57,7 @@ const engines = {
   "Unreal Engine": "unreal",
   Godot: "godot",
   "Three.js": "web",
+  Blender: "blender",
 };
 $("#logos").innerHTML = Object.entries(engines)
   .map(
@@ -73,7 +69,7 @@ const scenes = import.meta.glob("../docs/media/showcase/scene-*.webp", {
   eager: true, query: "?url", import: "default",
 });
 // Ink appears only in the editor carousel.
-const media = import.meta.glob(["./media/*.{mp4,webp}", "!./media/Ink*"], {
+const media = import.meta.glob("./media/{Harvest,Monsoon,First-Snow}*.{mp4,webp}", {
   eager: true, query: "?url", import: "default",
 });
 function clip(key, name, image, subtitle) {
@@ -90,7 +86,7 @@ const heroScenes = [
   clip("Monsoon", "Monsoon", rain, "Marigold · Rain over a lotus pond"),
   clip("First-Snow", "First snow", snow, "Marigold · Backlight and blowing snow"),
 ];
-const updateGallery = setupPlayback(heroScenes);
+setupPlayback(heroScenes);
 const portraits = [
   [3,"Open late","Solan"],
   [9,"Blue opening","Suki"],
@@ -110,33 +106,23 @@ const portraits = [
   [32,"Eclipse","Leo"],
 ].map(([id, title, actor]) => {
   const key = "scene-" + String(id).padStart(2, "0");
-  return clip(key, title, scenes["../docs/media/showcase/" + key + ".webp"], actor + " · Mazat + Blender");
+  return { name: title, image: scenes["../docs/media/showcase/" + key + ".webp"], subtitle: actor + " · Mazat + Blender" };
 });
-const clips = [
-  ...portraits,
-  ...heroScenes,
-  clip("editor", "Lighting study", editStill, "Compare three lighting setups on one character."),
-  { name: "Canopy Walk", thumb: park, url: null },
-  clip("styles", "Character styling", wearStill, "Create a character and change hair and clothing."),
-];
-let start = 0, releaseGallery;
+const clips = [...portraits, ...heroScenes.map(({ name, image, subtitle }) => ({ name, image, subtitle }))];
+let start = 0;
 let expanded = false;
 function gallery() {
-  releaseGallery?.();
   $("#allShots").textContent = expanded ? "Show fewer" : "View all " + clips.length;
   $("#allShots").setAttribute("aria-expanded", String(expanded));
   $(".films").classList.toggle("expanded", expanded);
   $("#showcase .arrows").hidden = expanded;
   $(".films").innerHTML = Array.from({ length: expanded ? clips.length : 3 }, (_, i) => {
     const id = (i + (expanded ? 0 : start)) % clips.length,
-      {name, thumb, preview, url} = clips[id];
-    const movie = preview
-      ? `<video data-preview="${preview}" muted loop playsinline preload="none" aria-hidden="true"></video>`
-      : "";
-    const action = preview ? "Play" : url === null ? "Explore" : "View";
-    return `<button class="film${id >= portraits.length ? " wide" : ""}" aria-label="${action} ${name}" data-film="${id}"><img loading="lazy" src="${thumb}" alt="">${movie}<span>${name}</span><b>${icon(url === null ? "footprints" : "maximize-2")}</b></button>`;
+      {name, image} = clips[id];
+    return '<button class="film' + (id >= portraits.length ? ' wide' : '') +
+      '" aria-label="View ' + name + '" data-film="' + id + '"><img loading="lazy" src="' +
+      image + '" alt=""><span>' + name + '</span><b>' + icon("maximize-2") + '</b></button>';
   }).join("");
-  releaseGallery = updateGallery($(".films"));
   refresh();
 }
 $("#allShots").onclick = () => {
@@ -190,13 +176,10 @@ function get() {
 }
 let currentShot;
 function watch(id) {
-  const {name, image, url, subtitle} = clips[id];
-  if (url === null) return play();
+  const {name, image, subtitle} = clips[id];
   currentShot = id;
   const portrait = id < portraits.length;
-  const media = url
-    ? `<video controls autoplay muted loop playsinline poster="${image}" src="${url}"></video>`
-    : `<img alt="${name}" src="${image}">`;
+  const media = '<img alt="' + name + '" src="' + image + '">';
   const caption = `<div><h3 id="popupTitle">${name}</h3><p>${subtitle}</p></div>`;
   const buttons = portrait ? `<nav class="arrows"><button data-step="-1" aria-label="Previous portrait">${icon("arrow-left")}</button><button data-step="1" aria-label="Next portrait">${icon("arrow-right")}</button></nav>` : "";
   const html = media + `<footer>${caption}${buttons}</footer>`;
@@ -211,7 +194,7 @@ function stepPortrait(delta) {
   watch((currentShot + portraits.length + delta) % portraits.length);
 }
 popup.addEventListener("keydown", (e) => {
-  if (!popup.classList.contains("portrait") || e.target.matches("video")) return;
+  if (!popup.classList.contains("portrait")) return;
   if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
     e.preventDefault();
     stepPortrait(e.key === "ArrowRight" ? 1 : -1);

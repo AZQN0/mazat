@@ -269,11 +269,11 @@ nav a.active:after {
   object-fit: cover;
   object-position: 53% 39%;
 }
-.art video, .film video {
+.art video {
   opacity: 0;
   transition: opacity 0.38s ease-out;
 }
-.art video.ready, .film video.ready { opacity: 1; }
+.art video.ready { opacity: 1; }
 .scene-picker {
   position: absolute;
   right: calc(6.5% + 60px);
@@ -422,7 +422,7 @@ em {
 }
 .engines .wrap {
   border-bottom: 1px solid var(--border);
-  gap: 7%;
+  gap: 4%;
   padding-block: 34px 42px;
 }
 .engines .wrap > span {
@@ -516,7 +516,7 @@ h2 {
   animation: rise 0.5s ease-out;
   text-align: left;
 }
-.film :is(img, video) {
+.film img {
   position: absolute;
   inset: 0;
   height: 100%;
@@ -524,16 +524,15 @@ h2 {
   object-position: center;
   transition: transform 0.8s, opacity .3s;
 }
-.film:hover :is(img, video) {
+.film:hover img {
   transform: scale(1.065);
 }
 .film:after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, #0e0e11dc, transparent 54%);
-  border: 1px solid #fff2;
-  border-radius: inherit;
+  inset: -1px;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(8,8,12,.91), rgba(8,8,12,.48) 19%, transparent 52%);
 }
 .film span,
 .film b {
@@ -701,7 +700,8 @@ dialog[open] {
 .theater {
   width: min(94vw, 1200px);
 }
-.theater video {
+.theater #content > img {
+  object-fit: contain;
   max-height: 68dvh;
   background: black;
 }
@@ -1209,11 +1209,23 @@ code {
 /* The first three portraits are previews of the larger collection. */
 #showcase .arrows[hidden] { display: none; }
 #showcase .film { aspect-ratio: 4 / 5; width: 100%; }
-#showcase .film.wide :is(img, video) { object-position: 68% center; }
+#showcase .film.wide img { object-position: 68% center; }
 #showcase .film span { max-width: calc(100% - 84px); }
-#allShots { margin: 24px auto 0; display: flex; justify-content: center; }
+.gallery-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+.gallery-actions .text { margin: 0; }
+.closer p { max-width: 54ch; line-height: 1.6; }
+.closer .btn { flex-shrink: 0; }
+@media (min-width: 751px) and (max-width: 1170px) {
+  .engines .wrap > span { display: none; }
+  #logos { gap: 12px; flex-wrap: wrap; justify-content: space-evenly; }
+}
+@media (max-width: 750px) {
+  #logos { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 24px; }
+  .gallery-actions { margin-top: 16px; }
+  .gallery-actions .text { font-size: 14px; }
+}
 .theater.portrait { width: min(94vw, 60dvh); }
-.portrait #content > :is(img, video) {
+.theater.portrait #content > img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;

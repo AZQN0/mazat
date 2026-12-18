@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npm run site:dev",
     "build": "npm run site:build",
+    "deploy": "node site/deploy.mjs",
     "preview": "npm run site:preview",
     "test": "node --test tools/test-reports.mjs tools/test-metadata.mjs tools/test-locales.mjs",
     "mcp": "node tools/mcp.js",
@@ -34,5 +35,5 @@
   },
   "license": "MIT",
   "repository": "github:maravillalabs/mazat",
-  "homepage": "https://maravillalabs.github.io/mazat/"
+  "homepage": "https://mazat.maravilla.fun/"
 }

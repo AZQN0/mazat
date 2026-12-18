@@ -10,11 +10,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 import { readAvatar } from "../src/avatar.js";
 import "./game.css";
+import { applyMazatStyle } from "../src/integration/loader.mjs";
+import { demoCast } from "./demo-cast.js";
 
-const cast = [
-  ...__CAST__.map((name) => [name, name + ".vrm"]),
-  ...["Sol", "Rio", "Luna"].map((name) => [name, "./studio/" + name + ".vrm"]),
-];
+const cast = demoCast.map(({ id, style }) => [style, "./demo/" + id + ".vrm"]);
 const clamp = T.MathUtils.clamp,
   damp = T.MathUtils.damp;
 let park;
@@ -206,16 +205,18 @@ export function start(stage) {
         release(model);
         return;
       }
+      applyMazatStyle(model, doc);
       pose(model, 0, 0, 0, 0);
       model.update(0);
       const bounds = new T.Box3().setFromObject(model.scene, true),
-        factor = 1.7 / (bounds.max.y - bounds.min.y);
+        factor = (doc.asset.extras?.mazatBuild === "Chibi" ? 1.40 : 1.70) / (bounds.max.y - bounds.min.y);
       if (!Number.isFinite(factor) || factor <= 0) {
         release(model);
         throw Error("Invalid model height.");
       }
       model.scene.scale.multiplyScalar(factor);
       model.scene.position.y -= bounds.min.y * factor;
+      model.scene.updateMatrixWorld(true);
       if (vrm) release(vrm);
       vrm = model;
       player.add(vrm.scene);

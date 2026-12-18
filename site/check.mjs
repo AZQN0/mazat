@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { unzipSync } from "fflate";
 import { readAvatar } from "../src/avatar.js";
+import { siteURL } from "./release.js";
+import { demoCast } from "./demo-cast.js";
 import { presets } from "./samples.mjs";
 const dir = "site/dist/";
 const files = readdirSync(dir, { recursive: true })
@@ -21,7 +23,7 @@ for (const path of expected) {
 }
 if (stock) {
   assert(readFileSync(dir+"studio/index.html", "utf8").includes("/mazat/"+stock+"/public/library/"));
-  assert(files.reduce((sum,key) => sum + statSync(dir+key).size,0) < 1_000_000_000, "Pages size limit");
+  assert.ok(!files.some(name => name.startsWith("studio/library/stock/data/")));
 }
 const recipe = JSON.parse(new TextDecoder().decode(pack["examples/sol.json"]));
 assert.ok(pack[recipe.inputVrm], "Offline example needs its source VRM");
@@ -33,8 +35,8 @@ for (const image of readdirSync("site/guide-art").filter(name => name.endsWith("
   assert.ok(output, "Missing guide render " + image);
   assert.ok(readFileSync(dir + output).equals(readFileSync("site/guide-art/" + image)), image);
 }
-assert.equal(movies.length, 28, "Expected 14 videos with matching previews");
-for (const key of "Harvest Monsoon First-Snow editor styles scene-02 scene-03 scene-04 scene-05 scene-06 scene-08 scene-09 scene-20 scene-40".split(" ")) {
+assert.equal(movies.length, 6, "Only hero videos and their mobile versions belong on the landing page");
+for (const key of "Harvest Monsoon First-Snow".split(" ")) {
   const pair = movies.filter((file) => file.startsWith("assets/" + key + "-"));
   for (const small of [false, true]) {
     const file = pair.find((name) => name.includes("-small-") === small);
@@ -51,12 +53,12 @@ for (const file of files) {
   if (file.startsWith(library)) continue;
   assert.match(
     file,
-    /^(?:index\.html|docs\/[a-z]+\/index\.html|robots\.txt|sitemap\.xml|mazat\.jpg|icon-(?:32|180|512)\.png|(?:studio\/)?assets\/[\w.-]+|studio\/(?:index\.html|(?:Sol|Rio|Luna)\.vrm))$/,
+    /^(?:index\.html|demo\/[a-z]+\.vrm|docs\/[a-z]+\/index\.html|robots\.txt|sitemap\.xml|mazat\.jpg|icon-(?:32|180|512)\.png|(?:studio\/)?assets\/[\w.-]+|studio\/(?:index\.html|(?:Sol|Rio|Luna)\.vrm))$/,
   );
   assert.doesNotMatch(file, /^assets\/scene-(13|15|18|25|41)-/);
   assert.doesNotMatch(file, /mazat.*\.png|pinimg|shotboard/i);
   if (/\.mp4$/i.test(file) && !file.startsWith("studio/"))
-    assert.match(file, /^assets\/(styles|editor|Harvest|First-Snow|Monsoon|scene-(?:02|03|04|05|06|08|09|20|40))-/);
+    assert.match(file, /^assets\/(Harvest|First-Snow|Monsoon)-/);
   if (/\.(js|css|html)$/.test(file))
     assert.doesNotMatch(
       readFileSync(dir + file, "utf8"),
@@ -65,9 +67,15 @@ for (const file of files) {
 }
 for (const id of "01 02 03 04 05 06 08 09 10 11 12 20 30 31 32 40".split(" ")) {
   const shots = files.filter((file) => file.startsWith("assets/scene-" + id + "-"));
-  assert.equal(shots.filter((file) => file.endsWith(".webp")).length, 2, "Missing still or thumbnail " + id);
-  if ([2, 3, 4, 5, 6, 8, 9, 20, 40].includes(Number(id)))
-    assert.ok(shots.some((file) => file.endsWith(".mp4")), "Missing film " + id);
+  assert.equal(shots.length, 1, "Expected one full-resolution still " + id);
+  assert.ok(shots[0].endsWith(".webp"));
+}
+for (const { id, style } of demoCast) {
+  const { doc } = readAvatar(readFileSync(dir + "demo/" + id + ".vrm"));
+  assert.equal(doc.asset.extras.mazatBuild, style === "Anime" ? "Sculpt" : style);
+  assert.equal(doc.extensions.VRMC_vrm.meta.name.toLowerCase(), id);
+  assert.ok(doc.extensions.VRMC_vrm.humanoid.humanBones.head);
+  assert.ok(doc.materials.some(m => m.extensions?.VRMC_materials_mtoon));
 }
 for (const name of Object.keys(pack)) {
   assert.doesNotMatch(
@@ -100,7 +108,7 @@ for (const name of files.filter((n) => n.startsWith("studio/assets/")))
     readFileSync(dir + name).equals(pack[name.replace("studio/", "dist/")]),
     name,
   );
-const samples = files.filter((name) => name.endsWith(".vrm"));
+const samples = files.filter((name) => name.startsWith("studio/") && name.endsWith(".vrm"));
 assert.equal(samples.length, 3);
 assert.equal(
   Object.keys(pack).filter((name) => name.endsWith(".vrm")).length,
@@ -130,15 +138,15 @@ for (const required of [
 console.log(
   "Verified",
   files.length,
-  "site files, editor ZIP, dependency paths, 3 public VRMs and static hosting limits.",
+  "site files, editor ZIP, dependency paths, 3 demo characters, 3 CLI samples and static hosting limits.",
 );
 
 const map = readFileSync(dir + "sitemap.xml", "utf8");
 const pages = files.filter(n => n.endsWith("index.html"));
-assert.equal(pages.length, 15);
+assert.equal(pages.length, 16);
 for (const path of pages) {
   const page = readFileSync(dir + path, "utf8");
-  const url = "https://maravillalabs.github.io/mazat/" + path.replace("index.html","");
+  const url = siteURL + path.replace("index.html","");
   assert.ok(map.includes("<loc>" + url + "</loc>"), path);
   assert.ok(page.includes('rel="canonical" href="' + url + '"'), path);
   assert.ok(page.includes('property="og:url" content="' + url + '"'), path);

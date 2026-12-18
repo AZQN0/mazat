@@ -19,7 +19,17 @@ const fs=require("node:fs");
     await page.waitForSelector("#repo svg");
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator("#repo").getAttribute("href"),"https://github.com/maravillalabs/mazat");
+    assert.equal(await page.locator("#logos a").count(), 5);
+    assert.equal(await page.locator("#showcase video").count(), 0);
     await page.screenshot({path:"exports/home.png"});
+    await page.click("#allShots");
+    assert.equal(await page.locator(".film").count(), 19);
+    await page.locator(".film").first().click();
+    await page.waitForSelector("#popup img");
+    assert.equal(await page.locator("#popup video").count(), 0);
+    await page.keyboard.press("Escape");
+    await page.click("#allShots");
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
     await page.click("header [data-get]");
     assert.equal(await page.locator("#content .text").evaluate(a=>a.href),root+"docs/start/");
     const url = await page.locator("#content a[download]").getAttribute("href");
@@ -53,7 +63,8 @@ const fs=require("node:fs");
     await page.goto(root+"#play");
     await page.waitForSelector(".stage canvas");
     await page.waitForSelector('.lineup button[aria-pressed="true"]');
-    for(const name of ["Rio","Luna"]) {
+    assert.equal(await page.locator('.lineup button[aria-pressed="true"]').innerText(),"Chibi");
+    for(const name of ["Anime","PS2","Chibi"]) {
       await page.locator(".lineup").getByText(name,{exact:true}).click();
       await page.waitForFunction(n=>document.querySelector('.lineup button[aria-pressed="true"]')?.textContent===n,name);
     }

@@ -10,18 +10,15 @@ const integrate =
 export const guides = {
   intro: [
     "Introduction",
-    `<p>Mazat is a free editor for rigged, anime-style 3D characters. It’s built for quick prototypes in game and media production. Pick a template or start with a Chibi, Anime or PS2 body. Change the look, then try the exported VRM in a playable scene.</p>
+    `<p>Mazat is a free editor for rigged, anime style 3D characters. It’s built for quick prototypes in game and media productions. Pick a template or start from scratch. Change the look, then try the exported VRM model in a 3D scene.</p>
  <h3>What Mazat is best for</h3>
- <p>Try different looks for a playable hero, build a cast of NPCs from one rig, or test how a character reads in a storyboard or animated short. You can <a href="#docs/edit">edit the character yourself</a> and take the same model into your engine.</p>
- <h3>Save time and tokens</h3>
- <p>Save the base character once. Make small changes in the editor without spending tokens, or <a href="#docs/agents">ask an agent</a> for a batch of variations. Give it the local project path and just the changes you want. For example, “Keep the face and shading. Export three guards with red, blue and gold jackets.”</p>
+ <p>This tool enables creators to get to higher fidelity levels in their prototypes quicker. Mazat provides a character builder for popular game visual styles. Mazat users can also <a href="https://github.com/maravillalabs/mazat">fork the project</a> and use it as a harness for making their own style of characters and their own custom assets. This allows creators to save time and tokens in their creative projects. The tool is also built with <a href="#docs/agents">agents</a> in mind, so if one needs characters made on the fly, agents can do it well.</p>
  <h3>When to use another tool</h3>
- <p>For photorealistic humans, we recommend <a href="https://www.metahuman.com/">Epic’s MetaHuman</a>. For sculpting, rigging or building a new accessory from scratch, use a modeling tool such as Blender. Bring the finished character back into Mazat as a VRM.</p>
- <p>The browser editor and download include 12 templates, the asset library and motion previews. Recent characters stay in your browser.</p>`,
+ <p>For photorealistic humans, we recommend <a href="https://www.metahuman.com/">Epic’s MetaHuman</a>. For sculpting, rigging or building a new accessory from scratch, use a modeling tool such as <a href="#docs/blender">Blender</a>. Bring the finished character back into Mazat as a VRM. You can also use more popular 3D creation tools such as <a href="https://www.tripo3d.ai/">Tripo</a> for accessories.</p>`,
   ],
   start: [
     "Getting started",
-    `<p><a href="./studio/index.html">Launch the editor in your browser</a> with WebGL 2. Choose a template or select <b>New character</b> to choose a style and body. You can also import a self-contained VRM 1.0. Your edits stay on this device. Save a project file to move between browsers.</p><p>Generate an integration kit directly in the browser. For offline use and local agent tools, download Mazat for Windows or macOS. The desktop launcher requires Python 3.10 or newer.</p>
+    `<p><a href="./studio/">Launch the editor in your browser</a> with WebGL 2. Choose a template or select <b>New character</b> to choose a style and body. You can also import a self-contained VRM 1.0. Your edits stay on this device. Save a project file to move between browsers.</p><p>Generate an integration kit directly in the browser. For offline use and local agent tools, download Mazat for Windows or macOS. The desktop launcher requires Python 3.10 or newer. Our recommendation is to try the app in browser first to see if you like it, and then download locally if you like it. It will run faster locally.</p>
  <button class="btn gold" data-get>Download Mazat</button>
  <h3>1. Start the desktop editor</h3><p>Extract the ZIP into a writable folder. On Windows, double-click <b>Start Studio.cmd</b>. On macOS, open Terminal in the extracted folder and run</p>${code("python3 launch.py")}
  <p>Keep the terminal open while you work. If a browser tab doesn’t open, visit <a href="http://127.0.0.1:46127/" target="_blank" rel="noopener">127.0.0.1:46127</a>. Press Ctrl+C in the terminal to stop the local server.</p>
@@ -134,7 +131,7 @@ Report before and after counts, file sizes, output paths, comparison renders and
  <h3>Install in a test project</h3><p>Back up the project and close the engine editor. Extract the ZIP outside the project. Paste the copied instructions into a coding agent with project access, or run the installer from the extracted kit with Python 3.10+.</p>
  ${code('python integrate.py "/absolute/path/to/project"')}<p>Use <code>python3</code> on macOS. Installation can download dependencies and change project settings. Keep the kit and check the log for changes if installation stops.</p>
  <h3>Check the preview</h3><p>Select your target for scene paths and shader setup. These are <b>integration kits</b>. The tested configurations cover Windows editor or browser previews. Test builds, physics, animation retargeting and target hardware separately.</p>
- <p><a href="#docs/unity">Unity</a> · <a href="#docs/unreal">Unreal Engine</a> · <a href="#docs/godot">Godot</a> · <a href="#docs/web">Three.js</a></p>`,
+ <p><a href="#docs/unity">Unity</a> · <a href="#docs/unreal">Unreal Engine</a> · <a href="#docs/godot">Godot</a> · <a href="#docs/web">Three.js</a> · <a href="#docs/blender">Blender</a></p>`,
   ],
   unity: [
     "Unity",
@@ -159,14 +156,23 @@ Report before and after counts, file sizes, output paths, comparison renders and
       `<h3>Three.js r180 · npm</h3><p>Serve your project’s <code>public/</code> from the site root. The kit installs models in <code>public/mazat/</code> and the helper in <code>src/mazat/loader.mjs</code>.</p>
  ${code('import { previewMazat } from "./mazat/loader.mjs"\nawait previewMazat(id, canvas)')}<p>Supply the model ID from the kit manifest and a canvas element. For gameplay use <code>loadMazat</code> and update the VRM with elapsed seconds each frame. The playable example uses its own controller and animation.</p><button class="btn" data-play>Play Canopy Walk</button>`,
   ],
+  blender: [
+    "Blender",
+    `<p>Choose <b>Export VRM</b> in Mazat. Install the <a href="https://vrm-addon-for-blender.info/en/">VRM Add-on for Blender</a>, then choose <b>File → Import → VRM</b> and select the exported file.</p>
+    <h3>Check the character</h3>
+    <p>In Material Preview, check the face, sleeves and outlines. Select the armature and switch to Pose Mode to test the joints. Save a separate <code>.blend</code> file so you keep the original VRM.</p>
+    <h3>Match the editor preview</h3>
+    <p>For a prepared scene, generate a <a href="#docs/engines">Three.js integration kit</a> and extract it. Follow the Blender instructions in the kit README to run <code>blender_preview.py</code> with your model ID. This sets up the camera, lighting and materials, including the faceted PS2 look.</p>
+    <p>Check <a href="https://github.com/maravillalabs/mazat/blob/main/docs/compatibility.md">tested versions and rendering differences</a> before production.</p>`,
+  ],
   inspiration: [
     "Inspiration",
     `<p>Pablo Stanley, KenneyNL, and the Civitai and ComfyUI communities inspired me to build Mazat. I’ve always admired how generously they share tools that help other people create.</p>
-    <p>Sometimes a whole game starts with a set of sprites. Sometimes seeing how someone else built a workflow gives you an idea for a film. I’d love for a character you make in Mazat to be the start of a story you’ve always wanted to tell.</p>
+    <p>I’ve worked in game development for a number of years. It has been frustrating how much time in development was lost on time-consuming tedious tasks, repetitive tasks and more. The game space prides itself on game jams and prototyping, but in my experience these creative exercises were rarely done because of how expensive the production overhead was to make a demo of anything. Tools like Mazat can help people execute on creative vision more quickly.</p>
     <p>I hope that one day anyone can make whatever website, app, game, movie, or video they dream of, with their own imagination as the only limit.</p>`,
   ],
   license: [
     "License & credits",
-    `<p>Mazat code, documentation and the three generated robot samples are available under MIT. The character library, motion clips, third-party resources, imported models, artwork and trademarks have separate terms. Check each model’s terms before distributing your game.</p><p>Canopy Walk uses the procedural park from GameFeelings Test. The original radio, reference materials and animation packs are excluded.</p><p><a id="notices">Third-party notices</a></p><pre id="legal"></pre>`,
+    `<p>Mazat code, documentation and the three generated command-line robot samples are available under MIT. The character library, motion clips, third-party resources, imported models, artwork and trademarks have separate terms. Check each model’s terms before distributing your game.</p><p>Canopy Walk uses the procedural park from GameFeelings Test. The original radio, reference materials and animation packs are excluded.</p><p><a id="notices">Third-party notices</a></p><pre id="legal"></pre>`,
   ],
 };

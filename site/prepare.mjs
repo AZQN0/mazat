@@ -6,10 +6,14 @@ import {
   mkdirSync,
   cpSync,
 } from "node:fs";
+import { compose } from "../src/compose.js";
+import { fromTemplate } from "../src/templates.js";
+import { demoCast } from "./demo-cast.js";
 import { sample, presets } from "./samples.mjs";
 import { solRecipe } from "./guides.js";
 import {
   siGithub,
+  siBlender,
   siUnity,
   siUnrealengine,
   siGodotengine,
@@ -25,6 +29,7 @@ write(
   out + "brands.json",
   JSON.stringify({
     GitHub: siGithub.path,
+    Blender: siBlender.path,
     Unity: siUnity.path,
     "Unreal Engine": siUnrealengine.path,
     Godot: siGodotengine.path,
@@ -149,6 +154,14 @@ for (const preset of presets) {
   write(out + "web/studio/" + file, bytes);
   zip["Samples/" + file] = bytes;
 }
+// Bake the same characters as the editor. Leave the standalone CLI samples intact.
+const library = JSON.parse(read("public/library/index.json", "utf8"));
+const load = async file => new Uint8Array(read("public/library/" + file));
+mkdirSync(out + "web/demo", { recursive: true });
+for (const { id } of demoCast) {
+  const bytes = await compose(fromTemplate(id), library, load);
+  write(out + "web/demo/" + id + ".vrm", bytes);
+}
 // Only the browser edition offers the web samples and skips local workspace discovery.
 const entry = out + "web/studio/index.html";
 write(
@@ -159,8 +172,8 @@ write(
   ),
 );
 write(out + "studio-base.zip", zipSync(zip, { level: 6 }));
-// Pages has a 1 GB site cap. Serve the separate factory download collection
-// directly from the same commit on GitHub. Local builds use the full tree.
+// Keep the separate factory download collection on GitHub, pinned
+// to the same revision. Local builds use the full tree.
 const sha = process.env.MAZAT_PAGES_SHA;
 if (sha) {
   if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("Invalid Pages revision");
