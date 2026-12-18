@@ -288,6 +288,7 @@ function styles() {
               openProject({
                 ...(usesSculpt(build) ? sculptStarter(id) : project(id, true)),
                 build,
+                ...(build === "Qazmon" ? { shading: { preset: build } } : {}),
               }),
           ),
         );
@@ -336,7 +337,7 @@ async function instructions() {
       root +
       "/tools/mcp.js or run node tools/create.mjs from the project directory.",
     "Search fitted parts with list_pieces. Use list_items or search_stock for source files only. Without MCP, read public/library/pieces/index.json and src/hairstyles.json. Use locks.AllHair = Bald for no hair.",
-    "Use build Sculpt for Anime, PS2 for low-poly retro characters, or Chibi for compact proportions. Anime and PS2 default to Athletic. Match the visible shape, face, hair, outfit and palette using the closest available parts. Keep MToon and choose paired SkinColor textures. Export a new .avatar.json project and .vrm under exports. Verify both, give me the paths, and describe any approximations.",
+    "Use build Qazmon for soft materials and rounded features, Sculpt for Anime, PS2 for low-poly retro characters, or Chibi for compact proportions. Anime and PS2 default to Athletic. Match the visible shape, face, hair, outfit and palette using the closest available parts. Keep MToon and choose paired SkinColor textures. Export a new .avatar.json project and .vrm under exports. Verify both, give me the paths, and describe any approximations.",
   ].join("\n");
 }
 function agentDialog() {

@@ -120,6 +120,6 @@ test("old shading IDs load and every Anime preset exports with a custom override
     const p = { ...fromTemplate("mika"), shading: { preset, outline: 83 } };
     assert.equal(shadingFor(p).outline, 83);
     const doc = await roundTrip(p);
-    if (["Hoyo", "Manga"].includes(preset)) assert.equal(doc.asset.extras.mazatStyle, preset);
+    if (["Hoyo", "Manga", "Qazmon"].includes(preset)) assert.equal(doc.asset.extras.mazatStyle, preset);
   }
 });

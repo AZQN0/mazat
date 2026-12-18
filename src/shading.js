@@ -32,6 +32,16 @@ export const presets = {
     outline: 100,
     ...light,
   },
+  Qazmon: {
+    skin: 61,
+    hair: 84,
+    clothing: 78,
+    color: "#746377",
+    warmth: 19,
+    threshold: 58,
+    outline: 32,
+    ...light,
+  },
   Hoyo: {
     skin: 54,
     hair: 100,
@@ -69,7 +79,7 @@ export function shadingFor(p) {
   if (s === undefined && p.base === "import") return null;
   if (s !== undefined && (!s || typeof s !== "object" || Array.isArray(s)))
     throw Error("Invalid shading settings.");
-  const preset = s?.preset === "Illustrated" ? "Hoyo" : (s?.preset ?? "Anime");
+  const preset = s?.preset === "Illustrated" ? "Hoyo" : (s?.preset ?? (p.build === "Qazmon" ? "Qazmon" : "Anime"));
   if (typeof preset !== "string" || !Object.hasOwn(presets, preset))
     throw Error("Unknown shading preset.");
   for (const [key, value] of Object.entries(s || {})) {
@@ -127,6 +137,16 @@ export function surface(name, s) {
     });
   // Raise the light cutoff on skin so the eyes and nose stay readable.
   const shift = 1 - (2 * s.threshold) / 100;
+  if (s.preset === "Qazmon") {
+    const leather = /shoes|boots|leather|cuir/i.test(name);
+    const skin = group === "skin", hair = group === "hair";
+    return {
+      shadeColorFactor: shade,
+      shadingToonyFactor: skin ? 0.12 : hair ? 0.32 : leather ? 0.38 : 0.18,
+      shadingShiftFactor: shift + (skin ? 0.17 : 0.02),
+      outlineWidthFactor: 0.0008 * s.outline / 100,
+    };
+  }
   return {
     shadeColorFactor: shade,
     shadingToonyFactor: group === "skin" ? 0.9 : 0.965,
@@ -157,7 +177,24 @@ export function shadeMaterial(m, s) {
       if (!props) t.shadeColorFactor = [1, 1, 1];
     }
   }
+  if (t && s?.preset === "Qazmon" && /_FaceBrow_/.test(m.name)) {
+    m.pbrMetallicRoughness.baseColorFactor = [0.105, 0.06, 0.047, 1];
+  }
   if (!t || !props) return;
+  if (s.preset === "Qazmon") {
+    const hair = region(m.name) === "hair";
+    const leather = /shoes|boots|leather|cuir/i.test(m.name);
+    const strength = s[region(m.name)] / 100;
+    delete t.matcapTexture;
+    t.outlineColorFactor = [0.042, 0.024, 0.023];
+    t.outlineLightingMixFactor = 0.25;
+    t.giEqualizationFactor = 0.65;
+    t.parametricRimColorFactor = (hair ? [0.06, 0.045, 0.04] :
+      leather ? [0.052, 0.034, 0.023] : [0.014, 0.01, 0.007]).map(v => v * strength);
+    t.parametricRimFresnelPowerFactor = leather ? 3.8 : 2.4;
+    t.parametricRimLiftFactor = 0;
+    t.rimLightingMixFactor = 0.35;
+  }
   if (s.preset === "Hoyo") {
     const strength = s[region(m.name)] / 100;
     t.parametricRimColorFactor = (

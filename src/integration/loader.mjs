@@ -97,9 +97,45 @@ const ink = `
   #endif
   col=vec3(clamp(value,0.,1.));
 `;
+// A soft key and a broad textile sheen complement the portable MToon factors.
+// Keep the original fragment shader when there is no directional light.
+function applyQazmon(vrm) {
+  for (const m of vrm.materials) {
+    if (!m.isMToonMaterial || m.isOutline) continue;
+    const skin = /_(Face|Body)_\d+_SKIN/i.test(m.name);
+    const hair = /hair/i.test(m.name);
+    const leather = /boots|leather|shoes|cuir/i.test(m.name);
+    if (!skin && !hair && !leather && !/_CLOTH/.test(m.name)) continue;
+    const [contrast, shine, power] = skin ? [0.24, 0.016, 12] :
+      hair ? [0.44, 0.032, 9] : leather ? [0.42, 0.075, 19] : [0.46, 0.019, 6];
+    const compile = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
+    m.customProgramCacheKey = () => key() + "-qazmon-" + power;
+    m.onBeforeCompile = (shader, renderer) => {
+      compile.call(m, shader, renderer);
+      const lighting = `
+        #if NUM_DIR_LIGHTS > 0
+          vec3 qLight = directionalLights[0].direction;
+          vec3 qPower = directionalLights[0].color;
+          float qLambert = smoothstep(-0.54, 1.0, dot(normal, qLight));
+          vec3 qView = isOrthographic ? vec3(0.,0.,1.) : viewDir;
+          float qSpec = max(0.0, dot(normal, normalize(qLight + qView)));
+          col *= 1.0 + ${contrast} * (qLambert - 0.69) * min(1., length(qPower));
+          col += qPower * vec3(1.,.88,.75) * ${shine} * pow(qSpec, ${power}.0) * qLambert;
+        #endif
+      `;
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "col += rimMix * rim;",
+        "col += rimMix * rim;" + lighting,
+      );
+    };
+    m.needsUpdate = true;
+  }
+}
+
 export function applyMazatStyle(vrm, doc) {
   if (doc.asset.extras?.mazatBuild === "PS2") return applyPS2(vrm);
   const preset = doc.asset.extras?.mazatStyle;
+  if (preset === "Qazmon") return applyQazmon(vrm);
   if (preset !== "Hoyo" && preset !== "Manga") return;
   for (const m of vrm.materials) {
     if (!m.isMToonMaterial) continue;

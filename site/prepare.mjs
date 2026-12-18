@@ -72,6 +72,7 @@ for (const path of [
     "catalog",
     "cel",
     "chibi",
+    "qazmon",
     "compose",
     "dyes",
     "fit",

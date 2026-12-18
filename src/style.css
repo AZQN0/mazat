@@ -546,11 +546,11 @@ dialog p,
   margin: 14px 0 18px;
 }
 dialog.style-chooser {
-  width: min(810px, 94vw);
+  width: min(1000px, 94vw);
 }
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .style {
@@ -621,6 +621,10 @@ dialog.style-chooser {
   background: url("../public/library/models/ps2-portrait.webp") center / cover no-repeat,
     radial-gradient(ellipse at 48% 44%, #a8a1bb, #504e68 67%, #272638);
 }
+.qazmon:before {
+  background: url("../public/library/models/qazmon-portrait.webp") center / cover no-repeat,
+    linear-gradient(145deg, #c0ddd0, #539994 60%, #214643);
+}
 .sculpt:before {
   background:
     url("../public/library/models/sculpt-portrait.webp") center center / cover no-repeat,
@@ -628,7 +632,7 @@ dialog.style-chooser {
 }
 @media (max-width: 720px) {
   .style-chooser .choices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   dialog.style-chooser {
     width: min(94vw, 510px);

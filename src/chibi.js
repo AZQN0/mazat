@@ -181,7 +181,7 @@ function retarget(model, map) {
     );
   }
   const spring = doc.extensions.VRMC_springBone;
-  const scale = (i) => (isHead.has(i) ? map.headScale : map.s * 0.78);
+  const scale = (i) => (isHead.has(i) ? map.headScale : (map.bodyScale ?? map.s * 0.78));
   for (const collider of spring?.colliders ?? []) {
     const shape = collider.shape.sphere ?? collider.shape.capsule;
     const k = scale(collider.node);
@@ -272,8 +272,11 @@ export function neckSeam(model) {
   };
 }
 export function chibi(model, values) {
-  const map = proportions(model, values),
-    { doc } = model;
+  applyProportions(model, proportions(model, values), "Chibi");
+}
+
+export function applyProportions(model, map, build) {
+  const { doc } = model;
   retarget(model, map);
   // Studio shares one vertex stream across material partitions. The scalp
   // follows the hair, while the back of the neck blends into the new skull.
@@ -298,6 +301,7 @@ export function chibi(model, values) {
       if (seen.has(a)) continue;
       seen.add(a);
       const pos = stream(model, a),
+        normals = map.normal && stream(model, p.attributes.NORMAL),
         face =
           node.name === "Face" || !!doc.materials[p.material].extras?.beard;
       const targets = (p.targets ?? []).map((t) => stream(model, t.POSITION));
@@ -306,10 +310,11 @@ export function chibi(model, values) {
           y = pos[i + 1],
           z = pos[i + 2],
           id = a + ":" + i / 3;
-        const v =
-          face || node.name === "Hair" || scalp.has(id)
-            ? map.head(x, y, z, face)
-            : map.body(x, y, z, skin.has(id));
+        const head = face || node.name === "Hair" || scalp.has(id);
+        const transform = head ? map.head : map.body;
+        const detail = head ? face : skin.has(id);
+        const v = transform(x, y, z, detail);
+        if (normals) map.normal(normals, i, transform, detail, x, y, z, v);
         // Transform expression endpoints, including blinks and vowels,
         // instead of applying the old face deltas to the larger eyes.
         for (const d of targets) {
@@ -325,7 +330,7 @@ export function chibi(model, values) {
     }
     // Soften the old chin crease in MToon without changing the eyelids,
     // inner mouth or any other material sharing the face vertex stream.
-    if (node.name === "Face") {
+    if (build === "Chibi" && node.name === "Face") {
       const part = mesh.primitives.find((q) =>
         /_Face_\d+_SKIN/.test(doc.materials[q.material].name),
       );
@@ -345,5 +350,5 @@ export function chibi(model, values) {
       }
     }
   }
-  doc.asset.extras = { ...doc.asset.extras, mazatBuild: "Chibi" };
+  doc.asset.extras = { ...doc.asset.extras, mazatBuild: build };
 }

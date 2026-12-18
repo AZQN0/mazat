@@ -1,13 +1,13 @@
 import { bald, normalizeHair } from "./hair.js";
 import { markings } from "./markings.js";
 import { fitShoes } from "./footwear.js";
-import { neckSeam } from "./chibi.js";
+import { applyProportions, chibi, neckSeam } from "./chibi.js";
+import { qazmonProportions } from "./qazmon.js";
 import { sculpt, fitDrape } from "./sculpt.js";
 import { ps2Avatar } from "./ps2.js";
 import { bodyKeys, usesSculpt } from "./physiques.js";
 import { matchingTemplate } from "./templates.js";
 import { mobileAvatar } from "./mobile.js";
-import { chibi } from "./chibi.js";
 import { materialKeys, normalizeOutfit } from "./wardrobe.js";
 import { dyeRegions } from "./dyes.js";
 import { shadingFor, shadeMaterial } from "./shading.js";
@@ -230,7 +230,8 @@ function tintSkin(data, channels, sample, hex) {
     data[i + 2] = b[data[i + 2]];
   }
 }
-function faceColor(png, hex, key, strength, compact, tint) {
+function faceColor(png, hex, key, strength, compact, tint, warmCheeks) {
+  if (warmCheeks) key += "/qazmon";
   if (compact) key += "/chibi";
   if (dyed.has(key)) return dyed.get(key);
   const { width, height, data, channels } = decode(png);
@@ -282,8 +283,21 @@ function faceColor(png, hex, key, strength, compact, tint) {
       cheek,
       color,
       hex.toLowerCase() === naturalLip,
-      compact,
+      compact || warmCheeks,
     );
+  // SkinColor UV islands are shared by the fitted faces. Keep the nose,
+  // mouth and lash ink clear and scale the warm tint with the skin control.
+  if (warmCheeks) {
+    for (let y = 520; y < 760; y++)
+      for (let x = 170; x < 854; x++) {
+        const u = (Math.abs(x - 511.5) - 166) / 113;
+        const v = (y - 642) / 95;
+        const blush = (strength / 100) * Math.max(0, 1 - u*u - v*v) ** 2;
+        const i = (y * width + x) * channels;
+        data[i + 1] = Math.round(data[i + 1] * (1 - 0.14 * blush));
+        data[i + 2] = Math.round(data[i + 2] * (1 - 0.12 * blush));
+      }
+  }
   const result = encode(
     { width, height, data, channels },
     { zlib: { level: 2 } },
@@ -474,6 +488,7 @@ export async function compose(p, lib, load, beforeSculpt) {
         shading?.skin ?? 100,
         p.build === "Chibi",
         skin.fantasy && skin.color,
+        shading?.preset === "Qazmon" && !skin.fantasy,
       );
     if (skin && !imported && /_FaceEyeline_/.test(name))
       image = eyelids(
@@ -619,7 +634,7 @@ export async function compose(p, lib, load, beforeSculpt) {
   )
     fitWaist(model, changes, rig, fitted.waist);
   if (shading) {
-    if (["Hoyo", "Manga"].includes(shading.preset))
+    if (["Hoyo", "Manga", "Qazmon"].includes(shading.preset))
       doc.asset.extras = { ...doc.asset.extras, mazatStyle: shading.preset };
     else if (doc.asset.extras) delete doc.asset.extras.mazatStyle;
   }
@@ -635,7 +650,7 @@ export async function compose(p, lib, load, beforeSculpt) {
       if (source) changes.set(i, mangaMap(source, doc.materials[i].name || ""));
     }
   }
-  const weld = p.build === "Chibi" ? neckSeam(model) : null;
+  const weld = ["Chibi", "Qazmon"].includes(p.build) ? neckSeam(model) : null;
   if (usesSculpt(p.build)) {
     const shared = { ...p.values };
     for (const key of bodyKeys) delete shared[key];
@@ -647,10 +662,9 @@ export async function compose(p, lib, load, beforeSculpt) {
     shape(model, p.values);
     if (p.wear?.Bottoms) fitDrape(model, false);
   }
-  if (p.build === "Chibi") {
-    chibi(model, p.values);
-    weld?.();
-  }
+  if (p.build === "Chibi") chibi(model, p.values);
+  if (p.build === "Qazmon") applyProportions(model, qazmonProportions(model), p.build);
+  weld?.();
   // Chibi uses the cap as a head landmark. Drop it only after reshaping.
   if (!imported && p.locks?.AllHair === bald) {
     const body = doc.meshes[doc.nodes.find((n) => n.name === "Body").mesh];

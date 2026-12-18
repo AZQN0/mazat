@@ -1,8 +1,8 @@
 // Independent of the original body sliders. Overrides are absolute control
 // values so recipes, double-click reset and switching styles agree.
-export const builds = ["Chibi", "Sculpt", "PS2"];
+export const builds = ["Chibi", "Sculpt", "PS2", "Qazmon"];
 export const buildLabel = (id) => (id === "Sculpt" ? "Anime" : id);
-export const usesSculpt = (build) => build === "Sculpt" || build === "PS2";
+export const usesSculpt = (build) => build === "Sculpt" || build === "PS2" || build === "Qazmon";
 export const bodyKeys = ["shoulders", "bust", "waist", "hips", "thighs"];
 export const sculptLabels = {
   frame: "Shoulder width",

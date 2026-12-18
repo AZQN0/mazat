@@ -1,6 +1,7 @@
 import { traits } from "../src/traits.js";
 import {
   builds,
+  usesSculpt,
   physiques,
   sculptLabels,
   sculptGroups,
@@ -60,7 +61,7 @@ export async function availableOptions() {
     sculpt: {
       labels: sculptLabels,
       usage:
-        "Set build to Sculpt (Anime) or PS2. New characters default to Athletic. Choose sculpt.preset and supply optional absolute overrides in sculpt.values from -100 to 100. Standard body sliders remain saved for other builds.",
+        "Set build to Sculpt (Anime), Qazmon or PS2. New characters default to Athletic. Choose sculpt.preset and supply optional absolute overrides in sculpt.values from -100 to 100. Standard body sliders remain saved for other builds.",
       ...Object.fromEntries(
         Object.keys(physiques).map((body) => [
           body,
@@ -101,7 +102,7 @@ export async function availableOptions() {
     irises,
     features,
     usage:
-      "To edit your own model, supply inputVrm with a VRM 1.0 file path instead of a starter. Set template to a template id and override individual fields. Set body to Female or Male for a plain starter. Templates and starters default to Sculpt (Anime). Set build to PS2 for faceted geometry and retro lighting. Set build to Chibi for compact proportions and mobile VRM export. All share the wardrobe. Use rig IDs for base and style (hair mesh). Choose clothing with wear and list_pieces. Use Onepiece for a dress or costume. Use a tone number from skinTones or fantasySkinTones, hair label, iris name, brow number, eyeColor and lip hex and values from -100 to 100. tints maps material keys to hex. With ears, earColors accepts primary (fur), secondary (inner ear) and tertiary (tuft) as #RRGGBB.",
+      "To edit your own model, supply inputVrm with a VRM 1.0 file path instead of a starter. Set template to a template id and override individual fields. Set body to Female or Male for a plain starter. Templates and starters default to Sculpt (Anime). Set build to Qazmon for a rounded face, shorter legs and soft material shading. Set build to PS2 for faceted geometry and retro lighting. Set build to Chibi for compact proportions and mobile VRM export. All share the wardrobe. Use rig IDs for base and style (hair mesh). Choose clothing with wear and list_pieces. Use Onepiece for a dress or costume. Use a tone number from skinTones or fantasySkinTones, hair label, iris name, brow number, eyeColor and lip hex and values from -100 to 100. tints maps material keys to hex. With ears, earColors accepts primary (fur), secondary (inner ear) and tertiary (tuft) as #RRGGBB.",
   };
 }
 export async function createCharacter(input, stem = "avatar") {
@@ -150,7 +151,7 @@ export async function createCharacter(input, stem = "avatar") {
   const starter = body === "Male" ? "Rimor" : "Yvette-Proto";
   const useSculptStarter =
     template === undefined &&
-    ["PS2", "Sculpt"].includes(options.build ?? "Sculpt") &&
+    usesSculpt(options.build ?? "Sculpt") &&
     !options.base &&
     !options.wear &&
     !options.outfit;
@@ -195,6 +196,7 @@ export async function createCharacter(input, stem = "avatar") {
       options.values = { ...recipe.values, ...options.values };
   }
   if (useSculptStarter && options.style && !options.locks) recipe.locks = {};
+  if (options.build === "Qazmon" && !options.shading) recipe.shading = { preset: "Qazmon" };
   Object.assign(recipe, options);
   Object.assign(recipe, normalizeHair(normalizeOutfit(recipe)));
   const cache = new Map();

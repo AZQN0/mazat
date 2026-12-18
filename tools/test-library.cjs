@@ -13,7 +13,7 @@ module.exports = async function testLibrary(page) {
     const {doc} = readAvatar(fs.readFileSync(await file.path()));
     assert(doc.extensions.VRMC_vrm.humanoid.humanBones.head);
     assert(doc.materials.some(m => m.extensions?.VRMC_materials_mtoon));
-    if (style === "PS2" || style === "Chibi") assert.equal(doc.asset.extras.mazatBuild, style);
+    if (["PS2","Chibi","Qazmon"].includes(style)) assert.equal(doc.asset.extras.mazatBuild, style);
     return file.suggestedFilename();
   };
 
@@ -32,18 +32,19 @@ module.exports = async function testLibrary(page) {
     console.log("Exported", t.name, recipe.build);
     await page.click("#home");
   }
-  for (const style of ["chibi","sculpt","ps2"]) {
+  for (const style of ["chibi","sculpt","ps2","qazmon"]) {
     for (let body = 0; body < 2; body++) {
       await page.click("#create");
       await page.click("#" + style);
       await page.locator("#starters .card").nth(body).click();
       await ready();
+      if (style === "qazmon") await exportModel("Qazmon");
       if (style !== "chibi")
         assert.equal(await page.locator(".physique[aria-pressed=true]").innerText(),"Athletic");
       await page.click("#home");
     }
   }
-  console.log("All six starters loaded");
+  console.log("All eight starters loaded");
 
   await page.locator("#gallery .card").first().click();
   await ready();

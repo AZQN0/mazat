@@ -1,0 +1,96 @@
+import { applyMazatStyle } from "../src/integration/loader.mjs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Matrix4, Vector3, Quaternion } from "three";
+import { sculptStarter } from "../src/catalog.js";
+import { decode } from "fast-png";
+import { compose, imageAt } from "../src/compose.js";
+import { readAvatar } from "../src/avatar.js";
+import { bounds, stream } from "../src/fit.js";
+import { builds, usesSculpt } from "../src/physiques.js";
+import { presets, shadingFor, surface } from "../src/shading.js";
+
+const load = async (file) =>
+  new Uint8Array(await readFile(new URL("../public/library/" + file, import.meta.url)));
+const lib = JSON.parse(new TextDecoder().decode(await load("index.json")));
+
+test("Qazmon supports sculpt controls and independent lighting overrides", () => {
+  assert.ok(builds.includes("Qazmon") && usesSculpt("Qazmon"));
+  assert.equal(shadingFor({ build: "Qazmon" }).preset, "Qazmon");
+  assert.equal(shadingFor({ build: "Qazmon", shading: { preset: "Flat" } }).preset, "Flat");
+  assert.equal(shadingFor({ base: "import" }), null);
+});
+
+test("Qazmon separates skin, hair, cloth and boot highlights", () => {
+  assert.ok(presets.Qazmon);
+  const s = shadingFor({ shading: { preset: "Qazmon" } });
+  const samples = ["skin", "hair", "Tops _CLOTH", "Shoes _CLOTH"].map(n => surface(n, s));
+  assert.equal(new Set(samples.map(x => x.shadingToonyFactor)).size, 4);
+  assert.ok(samples.every(x => x.shadingToonyFactor < 0.8));
+  assert.equal(surface("Tops _CLOTH", { ...s, outline: 0 }).outlineWidthFactor, 0);
+});
+
+function checkBindPose({doc, binary}, tolerance = 1e-5) {
+  const transforms = [];
+  function visit(index, parent) {
+    const n = doc.nodes[index];
+    const local = new Matrix4().compose(
+      new Vector3(...(n.translation ?? [0,0,0])),
+      new Quaternion(...(n.rotation ?? [0,0,0,1])),
+      new Vector3(...(n.scale ?? [1,1,1])),
+    );
+    transforms[index] = parent.clone().multiply(local);
+    for (const child of n.children ?? []) visit(child, transforms[index]);
+  }
+  for (const root of doc.scenes[doc.scene ?? 0].nodes) visit(root, new Matrix4());
+  for (const skin of doc.skins) {
+    const a = doc.accessors[skin.inverseBindMatrices], view = doc.bufferViews[a.bufferView];
+    const data = new Float32Array(binary.buffer, binary.byteOffset + (view.byteOffset || 0) + (a.byteOffset || 0), a.count * 16);
+    skin.joints.forEach((j,i) => {
+      const product = transforms[j].clone().multiply(new Matrix4().fromArray(data, i * 16));
+      assert.ok(product.elements.every((v,k) => Math.abs(v - Number(k % 5 === 0)) < tolerance));
+    });
+  }
+  return transforms[doc.extensions.VRMC_vrm.humanoid.humanBones.hips.node].elements[13];
+}
+
+for (const base of ["Rimor", "Yvette-Proto"]) {
+  test("Qazmon refits " + base + " with a lower belt, fuller face and working morphs", async () => {
+    assert.ok(builds.includes("Qazmon"));
+    const p = sculptStarter(base);
+    const original = readAvatar(await compose(p, lib, load));
+    const q = readAvatar(await compose({ ...p, build: "Qazmon", shading: {preset: "Qazmon"} }, lib, load));
+    // The soft cheek tint is baked in the face map, away from the lash ink.
+    const cheek = m => {
+      const index = m.doc.materials.findIndex(mat => /_Face_\d+_SKIN/.test(mat.name));
+      const {data, channels} = decode(imageAt(m, index));
+      const i = (642 * 1024 + 345) * channels;
+      return data[i] - data[i + 1];
+    };
+    assert.ok(cheek(q) > cheek(original));
+    assert.equal(q.doc.asset.extras.mazatBuild, "Qazmon");
+    assert.equal(q.doc.asset.extras.mazatStyle, "Qazmon");
+    // The source head bind matrix has up to 2.1e-5 rounding error.
+    assert.ok(checkBindPose(q) < checkBindPose(original, 3e-5) - 0.045);
+    const width = (model, rx) => bounds(model, rx).max[0] - bounds(model, rx).min[0];
+    assert.ok(width(q, /_Face_\d+_SKIN/) > width(original, /_Face_\d+_SKIN/) * 1.04);
+    assert.ok(width(q, /_EyeIris_/) > width(original, /_EyeIris_/));
+    assert.deepEqual(q.doc.extensions.VRMC_vrm.expressions, original.doc.extensions.VRMC_vrm.expressions);
+    const blink = q.doc.extensions.VRMC_vrm.expressions.preset.blink.morphTargetBinds[0];
+    const delta = m => stream(m, m.doc.meshes[m.doc.nodes[blink.node].mesh].primitives[0].targets[blink.index].POSITION);
+    assert.ok(delta(q).every(Number.isFinite));
+    assert.notDeepEqual(delta(q), delta(original));
+    assert.equal(original.doc.asset.extras.mazatBuild, "Sculpt");
+  });
+}
+
+test("the Three.js preview adds soft reflections to leather and leaves eyes alone", () => {
+  const mat = name => ({ isMToonMaterial: true, name, onBeforeCompile() {}, customProgramCacheKey: () => "base" });
+  const boot = mat("Shoes · Boots _CLOTH"), eye = mat("EyeIris");
+  applyMazatStyle({ materials: [boot, eye] }, {asset:{extras:{mazatStyle:"Qazmon"}}});
+  const shader = {fragmentShader: "col += rimMix * rim;"};
+  boot.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader, /directionalLights/);
+  assert.equal(eye.customProgramCacheKey(), "base");
+});

@@ -201,7 +201,7 @@ export async function buildKit(engine, items, progress) {
       models.push({
         id,
         name: item.name,
-        style: ["PS2", "Chibi"].includes(doc.asset.extras?.mazatBuild)
+        style: ["PS2", "Chibi", "Qazmon"].includes(doc.asset.extras?.mazatBuild)
           ? doc.asset.extras.mazatBuild
           : "Anime",
         sha256,

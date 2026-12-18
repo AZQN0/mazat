@@ -720,7 +720,13 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       options(
         builds.map((value) => ({ value, label: buildLabel(value) })),
         p.build ?? "Hoyo-like",
-        set("build"),
+        (build) => change((q) => {
+          // Follow the build only while a stock preset is active.
+          const previous = q.build === "Qazmon" ? "Qazmon" : "Anime";
+          if (!q.shading || (q.shading.preset === previous && Object.keys(q.shading).length === 1))
+            q.shading = { preset: build === "Qazmon" ? "Qazmon" : "Anime" };
+          q.build = build;
+        }),
         "build-options",
       );
     }
