@@ -56,6 +56,8 @@ export function qazmonProportions(model, values = {}, gender = "Male", settings)
 // A preview can reuse its rest landmarks while dragging a slider.
 export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
   const { values, sculpt: shape } = agedBody(saved, sculptSettings(gender, settings).values);
+  const shoulderFlow = (values.shoulderFlow ?? 0) / 100;
+  const thighFlow = (values.thighFlow ?? 0) / 100;
   const balance = (values.profileBalance ?? 0) / 100;
   const eyeY = (iris.min[1] + iris.max[1]) / 2;
   const eyeX = iris.max[0] * 0.69;
@@ -364,6 +366,33 @@ export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
       X += balance * a * (.028 * bell(h,1.090,.068) - .014 * bell(h,1.22,.045)) *
         smooth(h,.85,1.0) * (1 - smooth(h,1.24,1.31));
       Z += balance * (calf * (shin - hollow) + hip * (trunk + fold - thigh));
+    }
+    if (shoulderFlow && h > 1.17 && h < 1.52 && a < elbow) {
+      // Bridge the trapezius, scapula and rear deltoid. Relieve the
+      // central ridge without pushing the entire rib cage backwards.
+      const band = shoulderFlow * smooth(h,1.17,1.29) * (1 - smooth(h,1.47,1.52))
+        * (1 - smooth(a,shoulder + .14,elbow));
+      const rear = smooth(-d,.018,.069);
+      const blade = bell(a,.084 + .35 * (h - 1.345),.047) * bell(h,1.36,.091);
+      const spine = bell(a,0,.052) * bell(h,1.34,.138);
+      const cap = bell(a,shoulder + .031,.062) * bell(h,1.422,.063);
+      Z += band * rear * (.006 * spine - .011 * blade - .009 * cap);
+      const ridge = .0034 * bell(a,.117,.045) - .0015 * bell(a,shoulder + .05,.026)
+        + .004 * bell(a,shoulder + .108,.037);
+      const under = .005 * bell(a,shoulder + .083,.056)
+        + .0028 * bell(a,shoulder - .012,.022) - .0039 * bell(a,shoulder + .021,.016);
+      Y += band * (ridge * smooth(h,1.425,1.46)
+        + under * bell(h,1.371,.04) * smooth(a,.082,.14));
+    }
+    if (thighFlow && h > .66 && h < 1.12) {
+      // A longer, offset arc across the hamstrings softens the rapid
+      // change of depth at the lower end of the pelvis. Keep the front
+      // and the leg pivots clear of the adjustment.
+      const band = thighFlow * smooth(h,.66,.77) * (1 - smooth(h,1.035,1.12));
+      const rear = smooth(-d,.015,.07);
+      const arc = h - .016 * smooth(a,.04,.14);
+      Z += band * rear * (-.002 * bell(arc,1.032,.04) + .008 * bell(arc,.978,.032)
+        - .011 * bell(arc,.914,.046) + .004 * bell(arc,.812,.082));
     }
     const point = [sign * X * scale, Y * scale, Z * scale];
     const blend = skin ? smooth(h, 1.48, 1.535) : 0;

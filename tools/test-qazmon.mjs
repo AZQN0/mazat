@@ -178,6 +178,24 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     const mapFor = (values) => qazmonProportions(source, values, gender, { preset: "Athletic" }).body;
     const neutral = mapFor({});
     const rest = mapFor({ age: 35 });
+    // Back controls must be local and symmetric on both base meshes.
+    const shoulders = mapFor({ shoulderFlow: 100 });
+    const thighs = mapFor({ thighFlow: 100 });
+    for (const sign of [-1, 1]) {
+      const blade = [sign*.092*scale, 1.35*scale, -.078*scale];
+      const armPit = [sign*.242*scale, 1.377*scale, -.018*scale];
+      const thigh = [sign*.075*scale, .925*scale, -.08*scale];
+      assert.ok(shoulders(...blade)[2] < rest(...blade)[2]);
+      assert.ok(shoulders(...armPit)[1] > rest(...armPit)[1]);
+      assert.ok(thighs(...thigh)[2] < rest(...thigh)[2]);
+      assert.deepEqual(thighs(...blade), rest(...blade));
+      assert.deepEqual(shoulders(...thigh), rest(...thigh));
+      for (const pt of [[.08, .3, -.05], [.06, 1.29, .1], [.12, 1.64, .02]]) {
+        const xyz = pt.map(n => n * scale);
+        assert.deepEqual(shoulders(...xyz), rest(...xyz));
+        assert.deepEqual(thighs(...xyz), rest(...xyz));
+      }
+    }
     const legProfile = mapFor({ profileBalance: 100 });
     assert.ok(legProfile(.08*scale,.52*scale,-.07*scale)[2] < rest(.08*scale,.52*scale,-.07*scale)[2]);
     for (let age = 20; age <= 65; age++) {
