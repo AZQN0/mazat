@@ -28,6 +28,7 @@ In **Body → Proportions**, adjust the overall silhouette before choosing the f
 | Slider | Project key | Increasing the value |
 | --- | --- | --- |
 | Body age (years) | `age` | Interpolates adult body silhouettes at 20, 35, 50 and 65 while keeping the head and face fixed |
+| Pectoral transition | `pectoralFlow` | Extends the pectoral curve into the front of the shoulder. Positive values also soften the shading across the armpit. |
 | Shoulder transition | `shoulderFlow` | Blends the shoulder blade into the rear deltoid and eases the underside of the raised arm. |
 | Seat to thigh transition | `thighFlow` | Spreads the change in depth below the pelvis across the upper hamstrings. |
 | Profile balance | `profileBalance` | Balances the trunk above the thigh, rounds the shoulder and brings the calf curve closer to the knee |

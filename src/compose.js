@@ -676,6 +676,7 @@ export async function compose(p, lib, load, beforeSculpt) {
   if (usesSculpt(p.build)) {
     const shared = { ...p.values };
     delete shared.age;
+    delete shared.pectoralFlow;
     delete shared.shoulderFlow;
     delete shared.thighFlow;
     delete shared.profileBalance;

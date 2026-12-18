@@ -56,6 +56,7 @@ export function qazmonProportions(model, values = {}, gender = "Male", settings)
 // A preview can reuse its rest landmarks while dragging a slider.
 export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
   const { values, sculpt: shape } = agedBody(saved, sculptSettings(gender, settings).values);
+  const pectoralFlow = (values.pectoralFlow ?? 0) / 100;
   const shoulderFlow = (values.shoulderFlow ?? 0) / 100;
   const thighFlow = (values.thighFlow ?? 0) / 100;
   const balance = (values.profileBalance ?? 0) / 100;
@@ -367,6 +368,30 @@ export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
         smooth(h,.85,1.0) * (1 - smooth(h,1.24,1.31));
       Z += balance * (calf * (shin - hollow) + hip * (trunk + fold - thigh));
     }
+    // Carry the upper chest out to the anterior deltoid. The lower
+    // edge turns up at the axilla before the shoulder cap takes over.
+    // Work in depth across the chest to leave the scapula in place.
+    if (pectoralFlow && h > 1.18 && h < 1.49 && a < .27 && d > -.015) {
+      const band = pectoralFlow * smooth(h,1.18,1.26) * (1 - smooth(h,1.435,1.49))
+        * smooth(a,.014,.078) * (1 - smooth(a,.212,.27)) * smooth(d,-.015,.035);
+      const arch = h - .66 * (a - .13);
+      const bridge = bell(arch,1.365,.044) * bell(a,.142,.054);
+      const fold = bell(arch,1.322,.024) * bell(a,.131,.044);
+      const shoulder = bell(h,1.414,.036) * bell(a,.19,.045);
+      Z += band * (.009 * bridge - .0025 * fold + .004 * shoulder);
+    }
+    if (pectoralFlow && h > 1.26 && h < 1.415 && a < .27) {
+      // The short inner seam turns into the underside of the arm.
+      // Ease its two corners without translating the joint centre.
+      const band = pectoralFlow * smooth(h,1.26,1.315) * (1 - smooth(h,1.39,1.415))
+        * smooth(a,.14,.157) * (1 - smooth(a,.233,.27)) * smooth(d,-.055,-.025);
+      const inner = bell(a,.161,.015) * bell(h,1.339,.02);
+      const rim = bell(a,.188,.009) * bell(h,1.365,.018);
+      const tip = bell(a,.203,.012) * bell(h,1.375,.017);
+      const arm = bell(a,.239,.023) * bell(h,1.377,.022);
+      Y += band * (.0007 * inner + .0015 * rim - .0012 * tip + .00065 * arm);
+      X -= band * .00028 * inner;
+    }
     if (shoulderFlow && h > 1.17 && h < 1.52 && a < elbow) {
       // Bridge the trapezius, scapula and rear deltoid. Relieve the
       // central ridge without pushing the entire rib cage backwards.
@@ -422,6 +447,18 @@ export function qazmonField({ rig, cap, iris }, saved, gender, settings) {
       n.x = mix(n.x, (2 + 3 * side) * x/scale, .86 * soft);
       n.y = mix(n.y, .16 * (y/scale - 1.295) / .062, .90 * soft);
       n.z = mix(n.z, 1 - .26 * side, .86 * soft);
+    }
+    if (warp === body && detail && pectoralFlow > 0) {
+      // Fade the stock rectangular highlight into a swept plane. Leave
+      // normals on the back of the arm and at the shoulder ridge intact.
+      const a = Math.abs(x) / scale, h = y / scale, d = z / scale;
+      const w = smooth(pectoralFlow,0,.92) * smooth(d,-.012,.024) * smooth(h,1.15,1.215)
+        * (1 - smooth(h,1.395,1.46)) * (1 - smooth(a,.165,.22));
+      const edge = h - 1.279 - .076 * smooth(a,.075,.165);
+      const lateral = smooth(a,.062,.157);
+      n.x = mix(n.x, Math.sign(x) * (.17 * smooth(a,0,.068) + .43 * lateral), w);
+      n.y = mix(n.y, .16 * Math.tanh((edge - .023) / .037), w);
+      n.z = mix(n.z, 1 - .22 * lateral, w);
     }
     if (warp === head && detail) {
       // Keep the philtrum and lip seam from casting a heavy band below the nose.

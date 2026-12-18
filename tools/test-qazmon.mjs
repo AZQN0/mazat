@@ -178,7 +178,23 @@ for (const [base, gender] of [["Tio", "Male"], ["Astrid", "Female"]]) {
     const mapFor = (values) => qazmonProportions(source, values, gender, { preset: "Athletic" }).body;
     const neutral = mapFor({});
     const rest = mapFor({ age: 35 });
-    // Back controls must be local and symmetric on both base meshes.
+    // The front and rear controls are local and symmetric on both meshes.
+    const front = mapFor({ pectoralFlow: 100 });
+    const reverse = mapFor({ pectoralFlow: -100 });
+    for (const sign of [-1, 1]) {
+      const insert = [sign*.135*scale, 1.37*scale, .04*scale];
+      assert.ok(front(...insert)[2] > rest(...insert)[2], "anterior shoulder bridge");
+      assert.ok(reverse(...insert)[2] < rest(...insert)[2]);
+      const seam = [sign*.162*scale, 1.339*scale, -.006*scale];
+      assert.ok(front(...seam)[1] > rest(...seam)[1]);
+      const socket = [sign*arm.x, arm.y, arm.z];
+      assert.deepEqual(front(...socket), rest(...socket), "arm socket changed");
+      for (const [a,h,d] of [[.135,1.37,-.057],[.085,1.32,-.085],[.14,1.36,-.03],
+        [.08,1.13,.055],[.3,1.42,.02],[.025,1.54,.02]]) {
+        const xyz = [sign*a*scale,h*scale,d*scale];
+        assert.deepEqual(front(...xyz), rest(...xyz), "outside the pectoral band");
+      }
+    }
     const shoulders = mapFor({ shoulderFlow: 100 });
     const thighs = mapFor({ thighFlow: 100 });
     for (const sign of [-1, 1]) {
